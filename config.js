@@ -46,12 +46,12 @@ function chapter(o) {
     if (accent) o.html = o.html.replace('<div class="wad-stats">', '<div class="wad-stats" style="--accent:' + accent + '">');
     return {
         id: o.id, alignment: 'left', hidden: false, title: '', image: '', description: tag + '<h3>' + o.title + '</h3>' + o.html,
-        // Motion (Dec 2026): every flight takes 5 s with a soft start and end, however short the hop: with a speed,
-        // short hops between nearby views took under a second and felt like a jolt (seen on a phone, 7 Dec).
-        location: Object.assign({ duration: 5000, curve: 1.5, easing: WAD_SOFT }, o.location), mapAnimation: 'flyTo', rotateAnimation: false,
+        // Motion (Dec 2026): a soft start and end; wadMove (layers.js) sets the length from how far the map moves,
+        // 2.5 s for a small change up to 4.5 s for a long flight.
+        location: Object.assign({ curve: 1.5, easing: WAD_SOFT }, o.location), mapAnimation: 'flyTo', rotateAnimation: false,
         drift: o.drift === undefined ? 12 : o.drift, driftMs: o.driftMs || 30000,
         callback: 'legend_' + o.legend,
-        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 1800 }; }),
+        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 1200 }; }),
         onChapterExit: []
     };
 }
@@ -75,8 +75,8 @@ var CAM = {
     broadNh: { center: [5.1, 52.72], zoom: 8.05, pitch: 58, bearing: 28 },
     def: { center: [7.1, 53.75], zoom: 6.5, pitch: 48, bearing: -8 },
     narrow: { center: [7.0, 53.38], zoom: 7.85, pitch: 58, bearing: 32 },
-    harlingen: { center: [5.4155, 53.1745], zoom: 15.3, pitch: 62, bearing: -35, duration: 9000 },
-    compare: { center: [7.2, 53.2], zoom: 6.6, pitch: 58, bearing: -25, duration: 7500 }
+    harlingen: { center: [5.4155, 53.1745], zoom: 15.3, pitch: 62, bearing: -35, duration: 7000 },
+    compare: { center: [7.2, 53.2], zoom: 6.6, pitch: 58, bearing: -25, duration: 6000 }
 };
 var config = {
     style: WADDEN_DARK ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'

@@ -226,9 +226,22 @@ var WAD_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motio
 var wadActive = null;
 // The turn starts gently (the first 15 % speeds up from rest), then runs at an even pace.
 function wadDriftEase(t) { var a = 0.15, k = 1 / (1 - a / 2); return t < a ? k * t * t / (2 * a) : k * (t - a / 2); }
+// How long a flight takes: 2.5 s for a small change (a turn, a tilt, a step in zoom), up to 4.5 s for a long one.
+// A fixed speed made short hops a jolt; a fixed 5 s made every move feel slow (7 Dec).
+function wadDuration(map, o) {
+    var wide = window.innerWidth > 750, el = map.getContainer();
+    var a = map.project(map.getCenter()), b = map.project(o.center);
+    var moved = Math.hypot(a.x - b.x, a.y - b.y) / Math.hypot(el.clientWidth, el.clientHeight);
+    var zoom = Math.abs((o.zoom - (wide ? 0 : 1.2)) - map.getZoom()) / 2;
+    var turn = Math.abs(((o.bearing || 0) - map.getBearing() + 540) % 360 - 180) / 90;
+    var tilt = Math.abs(Math.min(o.pitch || 0, wide ? 90 : 50) - map.getPitch()) / 45;
+    return Math.round(2500 + 2000 * Math.min(1, Math.max(moved, zoom, turn, tilt)));
+}
 function wadMove(map, chapter) {
     wadActive = chapter.id;
-    map[chapter.mapAnimation || 'flyTo'](chapter.location);
+    var o = chapter.location;
+    if ((chapter.mapAnimation || 'flyTo') === 'flyTo' && !o.duration) o = Object.assign({}, o, { duration: wadDuration(map, o) });
+    map[chapter.mapAnimation || 'flyTo'](o);
     if (!chapter.drift || WAD_REDUCED) return;
     map.once('moveend', function () {
         if (wadActive !== chapter.id) return;   // the reader scrolled on before the flight ended
