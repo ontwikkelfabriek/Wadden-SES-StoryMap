@@ -25,9 +25,12 @@ function photoPage(o) {
         description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + p.src + '\')">' +
             '<div class="wad-photo-text"><span class="wad-part">' + o.part + '</span><h2>' + o.title + '</h2><p>' + o.lead + '</p></div>' +
             '<span class="wad-credit">' + p.credit + '</span></div>',
-        location: Object.assign({}, o.location, { bearing: (o.location.bearing || 0) - 25, zoom: o.location.zoom - 0.35 }),
-        mapAnimation: 'jumpTo', rotateAnimation: false, callback: 'legend_none',
-        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 400 }; }), onChapterExit: []
+        // The map above and below a photo stays in view on a phone, so it glides to the next view instead of jumping
+        // (a jump showed as a sudden turn while scrolling, 7 Dec).
+        location: Object.assign({}, o.location, { bearing: (o.location.bearing || 0) - 25, zoom: o.location.zoom - 0.35,
+            duration: 6000, curve: 1.5, easing: WAD_SOFT }),
+        mapAnimation: 'flyTo', rotateAnimation: false, callback: 'legend_none',
+        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 1800 }; }), onChapterExit: []
     };
 }
 // A soft start and a soft end (sine), gentler than MapLibre's default curve.
