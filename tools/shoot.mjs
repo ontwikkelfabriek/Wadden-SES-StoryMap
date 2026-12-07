@@ -80,7 +80,7 @@ try {
         await sleep(1300);
         await waitFor('map.areTilesLoaded()', 8000);
         const shot = await send('Page.captureScreenshot', { format: 'png' });
-        const file = path.join(out, `${page.replace('.html', '')}-${device}-${String(n).padStart(2, '0')}-${s.id}.png`);
+        const file = path.join(out, `${page.replace('.html', '').replaceAll('/', '-')}-${device}-${String(n).padStart(2, '0')}-${s.id}.png`);
         writeFileSync(file, Buffer.from(shot.result.data, 'base64'));
       }
       const wide = await evaluate('document.documentElement.scrollWidth > innerWidth');

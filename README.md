@@ -46,7 +46,8 @@ Source rasters: the Nature Points project of 17 November 2026 (ETRS89 / UTM zone
 ## This copy (ontwikkelfabriek)
 A fork of [monzerses/Wadden-SES-StoryMap](https://github.com/monzerses/Wadden-SES-StoryMap) with the design feedback of 4 Dec 2026 applied
 (each change is marked `Feedback <n>` in `config.js` and `layers.js`). Live: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/ (light)
-and `dark.html` (dark).
+and `dark.html` (dark). Round 2 (`docs/round2-plan.md`, in its own folder so round 1 stays as it was):
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v2/ (light) and `v2/dark.html` (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
