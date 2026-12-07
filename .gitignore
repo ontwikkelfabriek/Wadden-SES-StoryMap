@@ -22,3 +22,6 @@ Thumbs.db
 # Build outputs
 dist/
 build/
+
+# Screenshots and downloads (tools/shoot.mjs)
+tmp/

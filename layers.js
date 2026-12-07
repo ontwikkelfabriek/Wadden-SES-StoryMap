@@ -5,13 +5,23 @@
 var WADDEN_DARK_MAP = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 var WADDEN_COLORS = {
     units: '#fce4ac', unitsEdge: '#bea064',
-    wsr: '#4f86b0', z12: '#3d6f8e', z24: '#6f93aa',
-    baptist: '#2f8f83', coast: '#b5651d',
+    // Feedback 11: on the blue-grey light sea the blue fills need a stronger colour.
+    // Feedback 14: in the dark version the 12/24 NM and 10 km zones need lighter colours to be seen.
+    wsr: WADDEN_DARK_MAP ? '#5b97c4' : '#2f6d9e',
+    z12: WADDEN_DARK_MAP ? '#7fb6dc' : '#23577a',
+    z24: WADDEN_DARK_MAP ? '#b4d3e8' : '#4d7c99',
+    baptist: WADDEN_DARK_MAP ? '#3fb3a3' : '#2f8f83',
+    coast: WADDEN_DARK_MAP ? '#e8964f' : '#b5651d',
     broad: '#CC79A7', def: WADDEN_DARK_MAP ? '#56B4E9' : '#0072B2', narrow: '#D55E00'
 };
 
 // Legend entries: [label, swatch style]
 var C = WADDEN_COLORS;
+var UNITS_ALPHA = WADDEN_DARK_MAP ? 0.55 : 0.9;   // Feedback 14: same cap as the map (config.js, chapter())
+// Ecological quality ramp, degraded -> intact. Feedback 15: in the dark version the raster is inverted and hue-rotated
+// (see addWaddenLayers), so intact areas are the brightest; these are the same colours after that change.
+var EQ_RAMP = WADDEN_DARK_MAP ? ['#0a030b', '#163e16', '#245e24', '#3b8b3a', '#5fbe5c', '#8ee08b', '#b4ffbf']
+                              : ['#f7fcf5', '#c7e9c0', '#a1d99b', '#74c476', '#41ab5d', '#238b45', '#00441b'];
 function fillSwatch(color, alpha, edge) { return 'background:' + rgba(color, alpha) + (edge ? ';box-shadow:inset 0 0 0 1.5px ' + edge : ''); }
 function lineSwatch(color, dash, width) { return 'height:0;border-radius:0;border-top:' + (width || 3) + 'px ' + (dash || 'solid') + ' ' + color; }
 function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n >> 16) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; }
@@ -19,17 +29,17 @@ function rgba(hex, a) { var n = parseInt(hex.slice(1), 16); return 'rgba(' + (n 
 var LEGEND_ITEMS = {
     wsr: ['WSR by height (−10 m to +5 m)', fillSwatch(C.wsr, .35, C.wsr)],
     wsrLine: ['WSR by height (outline)', lineSwatch(C.wsr, 'solid', 2)],
-    eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,#f7fcf5,#c7e9c0,#a1d99b,#74c476,#41ab5d,#238b45,#00441b);box-shadow:inset 0 0 0 1px #bbb;flex-basis:60px'],
-    unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, .9, C.unitsEdge)],
+    eq: ['Ecological quality: 0 (degraded) → 1 (intact)', 'background:linear-gradient(90deg,' + EQ_RAMP.join(',') + ');box-shadow:inset 0 0 0 1px ' + (WADDEN_DARK_MAP ? '#555' : '#bbb') + ';flex-basis:60px'],
+    unitsDef: ['Default units (NUTS 3 / LAU)', fillSwatch(C.units, UNITS_ALPHA, C.unitsEdge)],
     munis: ['Municipalities (LAU)', lineSwatch(C.unitsEdge, 'solid', 1)],
     nm12: ['12 nautical miles', lineSwatch(C.z12, 'dashed', 2)],
     nm24: ['24 nautical miles', lineSwatch(C.z24, 'dotted', 2.5)],
-    units: ['SES land units', fillSwatch(C.units, .9, C.unitsEdge)],
+    units: ['SES land units', fillSwatch(C.units, UNITS_ALPHA, C.unitsEdge)],
     sea24: ['Sea: up to 24 NM', fillSwatch(C.z24, .3)],
     sea12: ['Sea: up to 12 NM', fillSwatch(C.z12, .28)],
     baptist: ['Sea: Wadden Sea (Baptist et al. 2019)', fillSwatch(C.baptist, .35, C.baptist)],
     coast: ['10 km from the coastline', fillSwatch(C.coast, .18, C.coast)],
-    broad: ['Broad SES (dashed)', lineSwatch(C.broad, 'dashed', 4)],
+    broad: ['Broad SES (dashed)', lineSwatch(C.broad, 'dashed', 5)],
     def: ['Default SES (solid)', lineSwatch(C.def, 'solid', 4)],
     narrow: ['Narrow SES (dotted)', lineSwatch(C.narrow, 'dotted', 4)]
 };
@@ -87,7 +97,15 @@ window.legend_none = function () { setLegend([]); };
         '#header h2{font-family:var(--sans);font-weight:400;font-size:clamp(1.05rem,2vw,1.45rem);max-width:38ch;opacity:.92;padding:0 0 1.6em !important}',
         '#header p{font-size:14px;line-height:1.6;opacity:.8;white-space:pre-line;padding:0 !important}',
         '#header::after{content:"Scroll to begin  \\2193";margin-top:6vh;font-size:13px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}',
-        '.step h3{font-family:var(--serif);font-size:1.7rem !important;line-height:1.2;font-weight:700;margin:0 0 .45em !important}',
+        '.step h3{font-family:var(--serif);font-size:1.7rem !important;line-height:1.2;font-weight:700;margin:.25em 0 .45em !important}',
+        // Feedback 1: the template's ".step div {padding: 25px 50px}" made the photo pages 100 px wider than the screen.
+        '.step .wad-photo{padding:0}', '.step .wad-photo-text{padding:0 6vw 12vh}',
+        // Feedback 5: inactive chapters (nearly) hidden, so the next title doesn't float faded over the map.
+        '.step{opacity:.06;transition:opacity .45s ease}', '.step.active{opacity:1}',
+        // Feedback 6: the chapter label above the title, in an accent colour.
+        '.step .wad-tag{font-weight:600;letter-spacing:.09em}',
+        // Feedback 9: the footer (sources) above the legend.
+        '#footer{z-index:7 !important}',
         '.step div{font-size:16.5px !important;line-height:1.6 !important}',
         '#footer{font-size:12.5px}',
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
@@ -100,8 +118,13 @@ window.legend_none = function () { setLegend([]); };
         '.step .wad-stats b{display:block;font-size:19px;color:#222}',
         '.step table{border-collapse:collapse;width:100%;font-size:13px;margin:8px 0}',
         '.step th,.step td{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid #ddd;vertical-align:top}',
-        '.wad-tag{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:#777}',
-        '@media (max-width:750px){#legend{left:10px;right:auto;top:10px;bottom:auto;font-size:11px;max-width:60vw}#inset-map{display:none}}'
+        '.wad-tag{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:' + (dark ? '#7cc4ff' : '#2f6d9e') + '}',
+        // Feedback 3 and 4: on phones the legend goes to the bottom, the text column gets wider and the table smaller.
+        '@media (max-width:750px){#legend{left:8px;right:8px;top:auto;bottom:26px;font-size:11px;max-width:none;max-height:24vh;padding:7px 10px}',
+        '#legend .row{margin-top:3px}#inset-map{display:none}',
+        '.step > div{padding:18px 16px !important}.step div{font-size:15px !important}',
+        '.step.wad-photo-step{width:100% !important;margin:0 !important}',
+        '.step table{font-size:12px}.step th,.step td{padding:3px 5px 3px 0}.step h3{font-size:1.45rem !important}}'
     ].concat(dark ? [
         '.step > div.dark{background:rgba(16,24,32,.78) !important;color:#e8eef2 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:8px}',
         '.step .wad-stats{border-top-color:#cfd8de !important;border-bottom-color:rgba(255,255,255,.15) !important}',
@@ -109,12 +132,40 @@ window.legend_none = function () { setLegend([]); };
         '.step th,.step td{border-bottom-color:rgba(255,255,255,.15) !important}', '.wad-tag{color:#9fb0bb}',
         '#legend{background:rgba(16,24,32,.85) !important;color:#e8eef2 !important;border:1px solid rgba(255,255,255,.1)}',
         '#footer.dark{background:#10181f !important;color:#a9b6bf}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
-    ] : []).join('\n');
+    ] : [
+        // Feedback 12: light text boxes like the dark ones (rounded, blur), with a soft shadow and darker headings.
+        '.step > div.light{background:rgba(255,255,255,.86) !important;color:#333 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);' +
+            'border:1px solid rgba(0,0,0,.06);border-radius:8px;box-shadow:0 6px 28px rgba(20,40,60,.16)}',
+        '.step:not(.wad-photo-step) h3{color:#14232f}', '.step .wad-stats b{color:#14232f}'
+    ]).join('\n');
     var s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
 })();
 
 // Michael 2: a calmer basemap. Hide small places, roads and POI names; keep and soften the bigger place names.
 function calmBasemap(map) {
+    function paint(id, prop, value) { if (map.getLayer(id)) map.setPaintProperty(id, prop, value); }
+    if (WADDEN_DARK_MAP) {
+        // Feedback 13: Dark Matter made the land almost black and the sea lighter, so the sea looked like the subject.
+        // Recoloured like ArcGIS's Dark Gray Canvas: land lighter than the sea, quieter borders.
+        paint('background', 'background-color', '#3b3c3c');
+        ['landcover', 'landuse', 'park_national_park', 'park_nature_reserve'].forEach(function (id) { paint(id, 'fill-color', '#3b3c3c'); });
+        paint('landuse_residential', 'fill-color', 'rgba(0,0,0,0.12)');
+        paint('water', 'fill-color', '#1d2224');
+        paint('waterway', 'line-color', '#1d2224');
+        ['boundary_country_inner', 'boundary_country_outline', 'boundary_state', 'boundary_county'].forEach(function (id) { paint(id, 'line-color', '#55585a'); });
+    } else {
+        // Feedback 11: a soft blue-grey sea instead of Positron's flat grey.
+        paint('water', 'fill-color', '#cddde8');
+        paint('waterway', 'line-color', '#cddde8');
+    }
+    // Feedback 13 (and 11): the tidal flats. The tiles have them, but neither CARTO style draws them.
+    // A fill right above the water, so the flats, the gullies and the Dollard show.
+    if (map.getSource('protomaps') && map.getLayer('water')) {
+        var ids = map.getStyle().layers.map(function (l) { return l.id; });
+        map.addLayer({ id: 'wad-flats', type: 'fill', source: 'protomaps', 'source-layer': 'landuse',
+            filter: ['in', ['get', 'kind'], ['literal', ['wetland', 'sand', 'beach']]],
+            paint: { 'fill-color': WADDEN_DARK_MAP ? '#4a5257' : '#e9ebe2' } }, ids[ids.indexOf('water') + 1]);
+    }
     var hide = /(village|hamlet|suburb|neighbourhood|quarter|poi|road|street|housenum|transit|aeroway|rail|ferry|waterway)/i;
     (map.getStyle().layers || []).forEach(function (l) {
         if (l.type !== 'symbol') return;
@@ -130,7 +181,8 @@ function padView(map) {
         var wide = window.innerWidth > 750;
         return Object.assign({}, o, {
             padding: wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
-                          : { left: 0, right: 0, top: 30, bottom: Math.round(window.innerHeight * 0.40) },
+                          // Feedback 2: on phones the text box covers the top and the legend the bottom.
+                          : { left: 10, right: 10, top: Math.round(window.innerHeight * 0.5), bottom: Math.round(window.innerHeight * 0.2) },
             zoom: (o.zoom || 6) - (wide ? 0 : 1.2)
         });
     }
@@ -166,7 +218,9 @@ function addWaddenLayers(map) {
     // Ecological quality of the WSR (100 m, Web Mercator PNG placed by its four corners).
     map.addSource('eq_quality', { type: 'image', url: './data/eq_quality.png', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
     map.addLayer({ id: 'eq-raster', type: 'raster', source: 'eq_quality',
-        paint: { 'raster-opacity': 0, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 } }, before);
+        paint: Object.assign({ 'raster-opacity': 0, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 },
+            // Feedback 15: on the dark map the palest green (degraded farmland) was the brightest; invert so intact is brightest.
+            WADDEN_DARK_MAP ? { 'raster-brightness-min': 1, 'raster-brightness-max': 0, 'raster-hue-rotate': 180 } : {}) }, before);
 
     function fill(id, source, color) {
         map.addLayer({ id: id, type: 'fill', source: source, paint: { 'fill-color': color, 'fill-opacity': 0 } }, before);
@@ -195,7 +249,7 @@ function addWaddenLayers(map) {
     line('baptist-line', 'baptist_wadden', C.baptist, 1);
     line('coast10-line', 'coast10km', C.coast, 1, [3, 2]);
     line('wsr-line', 'wsr_height', C.wsr, 1);
-    line('ses-broader', 'ses_broader', C.broad, 3, [3, 1.6]);
+    line('ses-broader', 'ses_broader', C.broad, 6, [2.2, 1.2]);   // Feedback 8: wider, so it shows under the default line
     line('ses-default', 'ses_default', C.def, 3);
     line('ses-narrow', 'ses_narrow', C.narrow, 3.4, [0.1, 1.8], true);
 
