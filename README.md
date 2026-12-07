@@ -48,6 +48,8 @@ A fork of [monzerses/Wadden-SES-StoryMap](https://github.com/monzerses/Wadden-SE
 (each change is marked `Feedback <n>` in `config.js` and `layers.js`). Live: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/ (light)
 and `dark.html` (dark). Round 2 (`docs/round2-plan.md`, in its own folder so round 1 stays as it was):
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v2/ (light) and `v2/dark.html` (dark).
+Round 3, click on the map and a last "Explore the map yourself" chapter (`docs/round3-plan.md`, v2 frozen):
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v3/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v3/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
