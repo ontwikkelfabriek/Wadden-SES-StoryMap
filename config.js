@@ -7,7 +7,7 @@
 var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
 var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
     'coast10-fill', 'units-narrow-line', 'units-default-line', 'units-broader-line', 'nm24-line', 'nm12-line', 'baptist-line',
-    'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow'];
+    'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow', 'nlfoto', 'nlfoto-water', 'nlfoto-wad-flats', 'bld', 'slab-broad', 'slab-def', 'slab-nar'];
 // Photos from Wikimedia Commons (free licences; credits on each page and in the footer).
 // Feedback 10: compressed copies (1600 px) in data/photos, so a visit doesn't load them from Wikimedia; `file` is the Commons page.
 var CC_BY_SA = { '3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', '4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
@@ -25,7 +25,8 @@ function photoPage(o) {
         description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + p.src + '\')">' +
             '<div class="wad-photo-text"><span class="wad-part">' + o.part + '</span><h2>' + o.title + '</h2><p>' + o.lead + '</p></div>' +
             '<span class="wad-credit">' + p.credit + '</span></div>',
-        location: o.location, mapAnimation: 'jumpTo', rotateAnimation: false, callback: 'legend_none',
+        location: Object.assign({}, o.location, { bearing: (o.location.bearing || 0) - 25, zoom: o.location.zoom - 0.35 }),
+        mapAnimation: 'jumpTo', rotateAnimation: false, callback: 'legend_none',
         onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 400 }; }), onChapterExit: []
     };
 }
@@ -40,7 +41,9 @@ function chapter(o) {
     if (accent) o.html = o.html.replace('<div class="wad-stats">', '<div class="wad-stats" style="--accent:' + accent + '">');
     return {
         id: o.id, alignment: 'left', hidden: false, title: '', image: '', description: tag + '<h3>' + o.title + '</h3>' + o.html,
-        location: o.location, mapAnimation: 'flyTo', rotateAnimation: false,
+        // Motion (Dec 2026): slow flights (Strasbourg flies at 0.1-0.4, US Solar takes 5 s per dive), then a slow turn.
+        location: Object.assign({ speed: 0.55, curve: 1.5 }, o.location), mapAnimation: 'flyTo', rotateAnimation: false,
+        drift: o.drift === undefined ? 12 : o.drift, driftMs: o.driftMs || 30000,
         callback: 'legend_' + o.legend,
         onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 800 }; }),
         onChapterExit: []
@@ -55,7 +58,20 @@ function credits(groups) {
         }).join('');
     }).join('') + '</details>';
 }
-var OVERVIEW = { center: [7.1, 53.95], zoom: 6.2, pitch: 0, bearing: 0 };
+// Every view is tilted and turned (Dec 2026): flat, north-up maps made the story feel like a slide show.
+var OVERVIEW = { center: [7.1, 53.72], zoom: 6.35, pitch: 45, bearing: -12 };
+var CAM = {
+    height: { center: [7.2, 53.72], zoom: 6.65, pitch: 52, bearing: 12 },
+    quality: { center: [7.2, 53.8], zoom: 6.55, pitch: 38, bearing: -6 },
+    units: { center: [6.4, 53.18], zoom: 7.95, pitch: 56, bearing: -22 },
+    sea: { center: [7.0, 53.95], zoom: 6.45, pitch: 50, bearing: 18 },
+    broad: { center: [7.1, 53.6], zoom: 6.3, pitch: 46, bearing: -14 },
+    broadNh: { center: [5.1, 52.72], zoom: 8.05, pitch: 58, bearing: 28 },
+    def: { center: [7.1, 53.75], zoom: 6.5, pitch: 48, bearing: -8 },
+    narrow: { center: [7.0, 53.38], zoom: 7.85, pitch: 58, bearing: 32 },
+    harlingen: { center: [5.4155, 53.1745], zoom: 15.3, pitch: 62, bearing: -35, duration: 6500 },
+    compare: { center: [7.2, 53.2], zoom: 6.6, pitch: 58, bearing: -25, duration: 5500 }
+};
 var config = {
     style: WADDEN_DARK ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
                        : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
@@ -91,6 +107,7 @@ var config = {
         })],
         ['Map', [
             ['Base map', '© OpenStreetMap contributors © CARTO'],
+            ['Aerial photo (Harlingen)', '<a href="https://www.beeldmateriaal.nl/" target="_blank">Beeldmateriaal Nederland</a> via PDOK, CC BY 4.0'],
             ['Story template', '<a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a> (opengeos, MIT)']
         ]]
     ]),
@@ -105,9 +122,9 @@ var config = {
         }),
         photoPage({ id: 'part-landscape', photo: 'landscape', part: 'Part 1', title: 'A landscape made by the sea',
             lead: 'Tidal flats, salt marshes and low polders: where the sea has shaped the land for thousands of years.',
-            location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 } }),
+            location: CAM.height }),
         chapter({
-            id: 'height', legend: 'height', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
+            id: 'height', legend: 'height', location: CAM.height,
             layers: [['wsr-fill', 0.4], ['wsr-line', 1]],
             title: 'The Wadden Sea Region by height',
             tag: '2 · The reference',
@@ -115,7 +132,7 @@ var config = {
                 'This is the <b>physical-geographical core</b> of the Wadden Sea: on land it takes in the low-lying areas where the sea or the coast used to be, shaped by the sea over a long history. The line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
         }),
         chapter({
-            id: 'quality', legend: 'quality', location: { center: [7.2, 53.95], zoom: 6.5, pitch: 0, bearing: 0 },
+            id: 'quality', legend: 'quality', location: CAM.quality, drift: 8,
             layers: [['eq-raster', 0.95], ['wsr-line', 1]],
             title: 'Ecological quality of the region',
             tag: '2 · The reference',
@@ -128,9 +145,9 @@ var config = {
         }),
         photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2', title: 'Lines on land and at sea',
             lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea on a map.',
-            location: { center: [6.4, 53.25], zoom: 7.8, pitch: 0, bearing: 0 } }),
+            location: CAM.units }),
         chapter({
-            id: 'units', legend: 'units', location: { center: [6.4, 53.25], zoom: 7.8, pitch: 0, bearing: 0 },
+            id: 'units', legend: 'units', location: CAM.units, drift: 16,
             layers: [['units-default-fill', 0.55], ['units-default-line', 1], ['units-narrow-line', 0.8], ['wsr-line', 0.6]],
             title: 'Administrative units on land',
             tag: '3 · Building blocks',
@@ -142,7 +159,7 @@ var config = {
                 'The map shows the larger units of the default definition (thick lines) and the municipalities inside them (thin lines). In all three definitions, Denmark is represented by the same four municipalities: Tønder, Esbjerg, Fanø and Varde.'
         }),
         chapter({
-            id: 'sea', legend: 'sea', location: { center: [7.0, 54.1], zoom: 6.3, pitch: 0, bearing: 0 },
+            id: 'sea', legend: 'sea', location: CAM.sea,
             layers: [['nm24-fill', 0.18], ['nm12-fill', 0.2], ['nm24-line', 1], ['nm12-line', 1]],
             title: 'Maritime zones at sea',
             tag: '4 · Building blocks',
@@ -151,9 +168,9 @@ var config = {
         }),
         photoPage({ id: 'part-people', photo: 'people', part: 'Part 3', title: 'Three ways to draw the line',
             lead: 'From the regional economy to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
-            location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 } }),
+            location: CAM.broad }),
         chapter({
-            id: 'broad', legend: 'broad', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
+            id: 'broad', legend: 'broad', location: CAM.broad,
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],
             title: 'Broad: the regional scale',
             tag: 'Definition 1 of 3', tagColor: '#CC79A7',
@@ -163,15 +180,15 @@ var config = {
         }),
         chapter({
             // Feedback 7: a close-up, so the map moves within a definition.
-            id: 'broad-nh', legend: 'broad', location: { center: [5.15, 52.85], zoom: 7.9, pitch: 0, bearing: 0 },
+            id: 'broad-nh', legend: 'broad', location: CAM.broadNh, drift: 20,
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1]],
             tag: 'Definition 1 of 3 · Close-up', tagColor: '#CC79A7',
             title: 'Down to Amsterdam',
             html: 'Because the broad definition takes whole provinces, it reaches far beyond the coast: all of Noord-Holland and Flevoland are in, down to Amsterdam.'
         }),
         chapter({
-            id: 'default', legend: 'default', location: { center: [7.1, 53.95], zoom: 6.3, pitch: 0, bearing: 0 },
-            layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1]],
+            id: 'default', legend: 'default', location: CAM.def,
+            layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1], ['ses-broader', 0.35]],
             title: 'Default: one statistical level',
             tag: 'Definition 2 of 3', tagColor: '#0072B2',
             html: '<b>Land:</b> 6 Dutch COROP regions (Kop van Noord-Holland, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), the same 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 12 nautical miles.<br><br>' +
@@ -179,8 +196,8 @@ var config = {
                 '<div class="wad-stats"><div><b>47,667</b>km² in total</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² sea</div></div>'
         }),
         chapter({
-            id: 'narrow', legend: 'narrow', location: { center: [7.0, 53.45], zoom: 7.7, pitch: 0, bearing: 0 },   // Feedback 7: closer, where Dutch and German municipalities meet
-            layers: [['units-narrow-fill', 0.85], ['units-narrow-line', 0.9], ['baptist-fill', 0.35], ['baptist-line', 0.9], ['coast10-fill', 0.18], ['coast10-line', 0.8], ['ses-narrow', 1]],
+            id: 'narrow', legend: 'narrow', location: CAM.narrow, drift: 18,   // Feedback 7: closer, where Dutch and German municipalities meet
+            layers: [['units-narrow-fill', 0.85], ['units-narrow-line', 0.9], ['baptist-fill', 0.35], ['baptist-line', 0.9], ['coast10-fill', 0.18], ['coast10-line', 0.8], ['ses-narrow', 1], ['ses-default', 0.35]],
             title: 'Narrow: the coastal communities',
             tag: 'Definition 3 of 3', tagColor: '#D55E00',
             html: '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> the Wadden Sea itself, as mapped by Baptist et al. (2019).<br><br>' +
@@ -188,11 +205,22 @@ var config = {
                 '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
         }),
         chapter({
-            id: 'compare', legend: 'compare', location: { center: [7.1, 53.85], zoom: 6.1, pitch: 0, bearing: 0 },
-            layers: [['ses-broader', 1], ['ses-default', 1], ['ses-narrow', 1], ['wsr-fill', 0.15]],
+            // Motion and 3D (Dec 2026): one landing, like US Solar's marquee chapters. A dive from the region to
+            // one coastal town, with the aerial photo and the buildings in 3D, then a slow orbit.
+            id: 'harlingen', legend: 'harlingen', location: CAM.harlingen, drift: 50, driftMs: 45000,
+            layers: [['nlfoto', 1], ['nlfoto-water', 1], ['nlfoto-wad-flats', 1], ['bld', 0.85]],
+            tag: 'Definition 3 of 3 · Close-up', tagColor: '#D55E00',
+            title: 'Harlingen: inside all three',
+            html: 'A port town on the Wadden Sea, with the ferries to Vlieland and Terschelling. As a coastal municipality it is part of the narrow definition, and so also of the default one (Noord-Friesland) and the broad one (Fryslân).<br><br>' +
+                'The communities that live directly with the Wadden Sea are the core that every definition shares.'
+        }),
+        chapter({
+            id: 'compare', legend: 'compare', location: CAM.compare, drift: 24, driftMs: 36000,
+            // The signature view (Dec 2026): the three definitions stacked as plates, broad at the bottom, narrow on top.
+            layers: [['slab-broad', 0.8], ['slab-def', 0.8], ['slab-nar', 0.85]],
             title: 'From broad to narrow',
-            tag: '5 · Side by side',
-            html: 'From broad to narrow, the SES shrinks from 65,304 to 23,614 km². Most of the difference lies at sea, from 24 nautical miles to the Wadden Sea itself, and in the Dutch hinterland, from provinces to coastal municipalities.' +
+            tag: '5 · Stacked',
+            html: 'On the map the three are stacked: broad on the ground, default above it, narrow on top. From broad to narrow, the SES shrinks from 65,304 to 23,614 km². Most of the difference lies at sea, from 24 nautical miles to the Wadden Sea itself, and in the Dutch hinterland, from provinces to coastal municipalities.' +
                 '<table><tr><th>Definition</th><th>Land units (NL / DE / DK)</th><th>Sea</th><th>km²</th></tr>' +
                 '<tr><td style="color:#CC79A7"><b>Broad</b></td><td>Provinces / Kreise / Municipalities</td><td>24 NM</td><td>65,304</td></tr>' +
                 '<tr><td style="color:#0072B2"><b>Default</b></td><td>COROP regions / Kreise / Municipalities</td><td>12 NM</td><td>47,667</td></tr>' +

@@ -41,7 +41,15 @@ var LEGEND_ITEMS = {
     coast: ['10 km from the coastline', fillSwatch(C.coast, .18, C.coast)],
     broad: ['Broad SES (dashed)', lineSwatch(C.broad, 'dashed', 5)],
     def: ['Default SES (solid)', lineSwatch(C.def, 'solid', 4)],
-    narrow: ['Narrow SES (dotted)', lineSwatch(C.narrow, 'dotted', 4)]
+    narrow: ['Narrow SES (dotted)', lineSwatch(C.narrow, 'dotted', 4)],
+    // Motion and 3D (Dec 2026): ghosts of the previous definition, the stacked plates, the Harlingen close-up.
+    ghostBroad: ['Broad SES, for comparison (faint)', lineSwatch(rgba(C.broad, .45), 'dashed', 4)],
+    ghostDef: ['Default SES, for comparison (faint)', lineSwatch(rgba(C.def, .45), 'solid', 3)],
+    plateBroad: ['Broad SES (bottom plate)', fillSwatch(C.broad, .8)],
+    plateDef: ['Default SES (middle plate)', fillSwatch(C.def, .8)],
+    plateNar: ['Narrow SES (top plate)', fillSwatch(C.narrow, .8)],
+    aerial: ['Aerial photo (PDOK, latest)', 'background:linear-gradient(135deg,#6f7d55,#a9a37c 45%,#8b6f5a)'],
+    buildings: ['Buildings in 3D (OpenStreetMap heights)', fillSwatch(WADDEN_DARK_MAP ? '#8a9196' : '#c9ced2', 1, WADDEN_DARK_MAP ? '#b9c0c4' : '#9aa2a8')]
 };
 
 // Which legend each chapter shows (chapter id -> legend keys).
@@ -53,9 +61,10 @@ var CHAPTER_LEGENDS = {
     units: ['unitsDef', 'munis', 'wsr'],
     sea: ['nm12', 'nm24'],
     broad: ['units', 'sea24', 'broad'],
-    'default': ['units', 'sea12', 'def'],
-    narrow: ['units', 'baptist', 'coast', 'narrow'],
-    compare: ['broad', 'def', 'narrow', 'wsr']
+    'default': ['units', 'sea12', 'def', 'ghostBroad'],
+    narrow: ['units', 'baptist', 'coast', 'narrow', 'ghostDef'],
+    harlingen: ['aerial', 'buildings'],
+    compare: ['plateBroad', 'plateDef', 'plateNar']
 };
 
 function setLegend(keys) {
@@ -193,10 +202,11 @@ function calmBasemap(map) {
 
 // Keep the map content clear of the story panel: pad every chapter view on the side of the panel.
 function padView(map) {
-    var fly = map.flyTo.bind(map);
+    var fly = map.flyTo.bind(map), jump = map.jumpTo.bind(map), inFly = false;
     function adjust(o) {
         var wide = window.innerWidth > 750;
         return Object.assign({}, o, {
+            pitch: wide ? o.pitch : Math.min(o.pitch || 0, 50),   // a phone is tall: a lower tilt keeps the subject below the text box
             padding: wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
                           // Feedback 2: on phones the text box covers the top and the legend the bottom.
                           : { left: 10, right: 10, top: Math.round(window.innerHeight * 0.5), bottom: Math.round(window.innerHeight * 0.2) },
@@ -204,7 +214,24 @@ function padView(map) {
         });
     }
     // The template moves the map with map.flyTo(chapter.location); only that call is padded.
-    map.flyTo = function (o, e) { return fly(adjust(o), e); };
+    map.flyTo = function (o, e) { inFly = true; try { return fly(adjust(o), e); } finally { inFly = false; } };
+    // flyTo itself calls jumpTo when the reader asks for reduced motion: don't adjust twice.
+    map.jumpTo = function (o, e) { return jump(inFly ? o : adjust(o), e); };
+}
+
+// Motion (Dec 2026, after US Solar and Strasbourg): every chapter flies slowly to a tilted, turned view,
+// then keeps turning slowly while you read (chapter.drift degrees over chapter.driftMs). Readers who ask their
+// system for reduced motion get a jump and no drift (MapLibre turns flyTo into jumpTo for them).
+var WAD_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var wadActive = null;
+function wadMove(map, chapter) {
+    wadActive = chapter.id;
+    map[chapter.mapAnimation || 'flyTo'](chapter.location);
+    if (!chapter.drift || WAD_REDUCED) return;
+    map.once('moveend', function () {
+        if (wadActive !== chapter.id) return;   // the reader scrolled on before the flight ended
+        map.rotateTo(map.getBearing() + chapter.drift, { duration: chapter.driftMs || 30000, easing: function (t) { return t; } });
+    });
 }
 
 function markPhotoPages() {
@@ -271,4 +298,48 @@ function addWaddenLayers(map) {
     line('ses-narrow', 'ses_narrow', C.narrow, 3.4, [0.1, 1.8], true);
 
     calmBasemap(map);
+    add3d(map, before);
+}
+
+// 3D (Dec 2026): a horizon with haze, the three definitions as stacked plates, and for the Harlingen close-up
+// an aerial photo and buildings in 3D. All start at opacity 0; chapters fade them in like the other layers.
+function add3d(map, before) {
+    map.setMaxPitch(70);
+    // The base map draws roads and buildings above its first label (a waterway name), so the 3D layers go under the
+    // first label after the last base-map line or fill: above the roads, under the place names.
+    var ls = map.getStyle().layers, last = -1;
+    ls.forEach(function (l, i) { if (l.type !== 'symbol' && !/^(wad-|eq-|nm|baptist|wsr|units|coast|ses-)/.test(l.id)) last = i; });
+    var top = ls.slice(last + 1).find(function (l) { return l.type === 'symbol'; });
+    before = top ? top.id : before;
+    map.setSky(WADDEN_DARK_MAP
+        ? { 'sky-color': '#141b20', 'horizon-color': '#2f3a42', 'fog-color': '#262d31', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.4, 'atmosphere-blend': 0 }
+        : { 'sky-color': '#c9dce8', 'horizon-color': '#eef3f6', 'fog-color': '#eaf0f3', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.7, 'fog-ground-blend': 0.4, 'atmosphere-blend': 0 });
+    // Aerial photo of the Netherlands (PDOK, Beeldmateriaal Nederland, CC BY 4.0), over the base map's land, roads and
+    // buildings. It is white over open water, so copies of the base map's water and tidal flats go on top of it.
+    // From zoom 11 only, so no tiles load for the overviews.
+    map.addSource('nlfoto', { type: 'raster', tileSize: 256, maxzoom: 19, attribution: 'Aerial photo © Beeldmateriaal Nederland / PDOK',
+        tiles: ['https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg'] });
+    map.addLayer({ id: 'nlfoto', type: 'raster', source: 'nlfoto', minzoom: 11,
+        paint: Object.assign({ 'raster-opacity': 0, 'raster-fade-duration': 0 },
+            WADDEN_DARK_MAP ? { 'raster-brightness-max': 0.72, 'raster-saturation': -0.25 } : { 'raster-saturation': -0.1 }) },
+        before);
+    ['water', 'wad-flats'].forEach(function (id) {
+        var l = map.getLayer(id); if (!l) return;
+        var copy = { id: 'nlfoto-' + id, type: 'fill', source: l.source, minzoom: 11,
+            paint: { 'fill-color': map.getPaintProperty(id, 'fill-color'), 'fill-opacity': 0 } };
+        if (l.sourceLayer) copy['source-layer'] = l.sourceLayer;
+        var f = map.getFilter(id); if (f) copy.filter = f;
+        map.addLayer(copy, before);
+    });
+    if (map.getSource('protomaps')) {
+        map.addLayer({ id: 'bld', type: 'fill-extrusion', source: 'protomaps', 'source-layer': 'buildings', minzoom: 13,
+            paint: { 'fill-extrusion-color': WADDEN_DARK_MAP ? '#8a9196' : '#e4e7ea',
+                'fill-extrusion-height': ['coalesce', ['get', 'height'], 7], 'fill-extrusion-base': ['coalesce', ['get', 'min_height'], 0],
+                'fill-extrusion-vertical-gradient': true, 'fill-extrusion-opacity': 0 } }, before);
+    }
+    // Broad on the ground, default 14 km above it, narrow 28 km up: the story's "from broad to narrow" as one picture.
+    [['slab-broad', 'ses_broader', C.broad, 0], ['slab-def', 'ses_default', C.def, 14000], ['slab-nar', 'ses_narrow', C.narrow, 28000]].forEach(function (s) {
+        map.addLayer({ id: s[0], type: 'fill-extrusion', source: s[1],
+            paint: { 'fill-extrusion-color': s[2], 'fill-extrusion-base': s[3], 'fill-extrusion-height': s[3] + 2500, 'fill-extrusion-opacity': 0 } }, before);
+    });
 }

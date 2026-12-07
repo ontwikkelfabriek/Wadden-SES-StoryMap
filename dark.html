@@ -394,7 +394,7 @@
                     var chapter = config.chapters[current_chapter];
 
                     response.element.classList.add('active');
-                    map[chapter.mapAnimation || 'flyTo'](chapter.location);
+                    wadMove(map, chapter);   // slow flight, then a slow turn (layers.js)
 
                     // Update main marker
                     if (config.showMarkers && marker) {
