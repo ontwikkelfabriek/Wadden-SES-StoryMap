@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Story map: before and after</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm review sheet for a colleague: what changed, shown, not argued.
+   IDEA: a tide table / contact sheet: rows of paired prints, "low tide" (before) beside "high tide" (after).
+   PICTURE: the screenshots themselves, large, in matched pairs.
+   COLOUR and TYPE: Wadden mud-grey ground, sea teal ink, one sand accent for "after"; Source Serif 4 titles, Source Sans 3 text.
+   LAYOUT: one head band with the live links, then a band per group of points, pairs side by side, stacked on phones. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f2ec,#14191b);--band:light-dark(#e9e6dc,#1b2225);--ink:light-dark(#1d2a2f,#e6ebec);--mute:light-dark(#5b676b,#9aa8ad);
+  --sea:light-dark(#17505c,#7fc1cc);--sand:light-dark(#a8792e,#e2b66b);--line:light-dark(#d6d1c3,#2c3639);--card:light-dark(#fff,#20282b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#17505c;color:#f4f2ec}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);max-width:22ch}
+h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:6px}
+.lead{max-width:68ch;font-size:17px;opacity:.92;margin:14px 0 22px}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:760px}
+.links div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:12px 14px}
+.links b{display:block;font-size:13px;letter-spacing:.02em;opacity:.8;margin-bottom:4px;font-weight:600}
+.links a{color:#f4f2ec;font-weight:600;margin-right:14px;text-underline-offset:3px}
+.links .ours{background:rgba(226,182,107,.16);border-color:rgba(226,182,107,.5)}
+.band:nth-of-type(even){background:var(--band)}
+.intro{color:var(--mute);max-width:70ch;margin:0 0 22px}
+.pair{margin:0 0 34px}
+.pair h3{font-size:18px;margin:0 0 4px}
+.pair h3 span{color:var(--sea);font-weight:600;margin-right:6px}
+.pair p{margin:0 0 12px;max-width:80ch;color:var(--mute)}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.shots.phone{grid-template-columns:repeat(2,minmax(0,300px))}
+.shots.single{grid-template-columns:minmax(0,1fr)}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{font-size:13px;padding:6px 10px;color:var(--mute);border-top:1px solid var(--line)}
+figure.after figcaption{color:var(--sand);font-weight:600}
+.open{position:fixed;inset:0;background:rgba(10,14,16,.92);display:none;align-items:center;justify-content:center;z-index:9;padding:2vw;cursor:zoom-out}
+.open.on{display:flex}.open img{max-width:100%;max-height:100%}
+footer.band{color:var(--mute);font-size:14px}
+footer a,.intro a{color:var(--sea)}
+@media(max-width:600px){.links,.shots{grid-template-columns:minmax(0,1fr)}.shots.phone{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>Monzer's story map, with our feedback applied</h1>
+  <p class="lead">All 15 points of the 4 December email, applied to his light and dark versions. Each pair shows his current version on the left and ours on the right, rendered on the same machine at the same scroll position. Click a picture to enlarge it.</p>
+  <div class="links">
+    <div><b>His version (unchanged)</b><a href="https://monzerses.github.io/Wadden-SES-StoryMap/">Light</a><a href="https://monzerses.github.io/Wadden-SES-StoryMap/dark.html">Dark</a></div>
+    <div class="ours"><b>Our version</b><a href="https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/">Light</a><a href="https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/dark.html">Dark</a></div>
+  </div>
+</div></header>
+<main id="groups"></main>
+<footer class="band"><div class="wrap">
+  Code: <a href="https://github.com/ontwikkelfabriek/Wadden-SES-StoryMap">ontwikkelfabriek/Wadden-SES-StoryMap</a>, a fork of Monzer's repo; every change is marked <code>Feedback n</code> in <code>config.js</code> and <code>layers.js</code>. Laptop shots are 1400 × 860, phone shots 390 × 844.
+</div></footer>
+<div class="open" id="open"><img alt=""></div>
+<script>
+{
+const G = [
+  { t: 'The bug, and phones', i: 'The first four points are about things that break: a page wider than the screen, and a phone layout where the map hides behind the text.', p: [
+    { n: '1', h: 'Photo pages fit the screen', d: 'The photo pages were 100 px wider than the screen, so the page scrolled sideways and the credits were cut off. On phones they now also fill the full width.', b: 'index-phone-02-part-landscape', a: 'index-phone-02-part-landscape', phone: 1 },
+    { n: '2–4', h: 'Phone: map below the text, legend at the bottom, wider column', d: 'The map is padded below the text box instead of above, the legend moves from the top (over the titles) to the bottom, and the text column is wider with a smaller table.', b: 'dark-phone-11-narrow', a: 'dark-phone-12-narrow', phone: 1 },
+    { n: '2–4', h: 'The same, light version', d: 'At this scroll position the box has just become active; as you read on, it moves up and the map below it stays in view.', b: 'index-phone-09-broad', a: 'index-phone-09-broad', phone: 1 } ] },
+  { t: 'Both versions', i: 'Layout and map changes that apply to the light and the dark page alike.', p: [
+    { n: '5, 6, 12', h: 'Text boxes: label above the title, inactive chapters hidden, glass boxes in light', d: 'The chapter label ("Definition 1 of 3") now sits above the title, in an accent colour. The next chapter no longer floats faded over the map. Light boxes get rounded corners, blur, a soft shadow and darker headings, like the dark ones.', b: 'index-laptop-09-broad', a: 'index-laptop-09-broad' },
+    { n: '7', h: 'A closer view: the narrow definition', d: 'The narrow chapter now zooms in where Dutch and German coastal municipalities meet, so the difference in their size is visible.', b: 'index-laptop-11-narrow', a: 'index-laptop-12-narrow' },
+    { n: '7', h: 'New: a close-up of Noord-Holland', d: 'One new step after the broad overview. Its one sentence is ours, built from his own text: Monzer should check or rewrite it.', a: 'index-laptop-10-broad-nh' },
+    { n: '8', h: 'The broad line shows under the default line', d: 'Along the German Kreise the dashed broad line disappeared under the solid default one. It is now drawn wider (6 px) underneath.', b: 'index-laptop-12-compare', a: 'index-laptop-13-compare' },
+    { n: '9, 10', h: 'The sources above the legend; each photo with its own licence', d: 'The legend no longer covers the sources at the end. The photos are now compressed copies in the repo (none over 400 KB) instead of loaded from Wikimedia on each visit, and each links to its own licence (two are CC BY-SA 3.0).', b: 'dark-laptop-13-footer', a: 'dark-laptop-14-footer' } ] },
+  { t: 'Light version', i: 'Point 11: a blue-grey sea instead of flat grey, stronger blues for the region and the sea zones, and the tidal flats drawn from the same map tiles.', p: [
+    { n: '11', h: 'A blue sea and the tidal flats', d: 'Compare the Wadden Sea behind the islands: the flats and gullies now show as light patches in the sea.', b: 'index-laptop-03-height', a: 'index-laptop-03-height' } ] },
+  { t: 'Dark version', i: 'The base map was the main point: Dark Matter made the land almost black and the sea lighter, so the sea looked like the subject and the tidal flats were not drawn at all.', p: [
+    { n: '13', h: 'Base map recoloured like ArcGIS Dark Gray Canvas, with tidal flats', d: 'Land #3b3c3c is now lighter than the sea #1d2224, borders are quieter, and the flats, gullies and the Dollard show.', b: 'dark-laptop-03-height', a: 'dark-laptop-03-height' },
+    { n: '13, 14', h: 'The same close up, with the narrow definition', d: 'The coast reads as a coast; the 10 km zone is a lighter orange so it can be seen.', b: 'dark-laptop-11-narrow', a: 'dark-laptop-12-narrow' },
+    { n: '14', h: 'Land units glare less; sea zones visible', d: 'The cream land units are at 0.55 opacity (also in the legend), and the 12 and 24 nautical-mile zones are lighter blues.', b: 'dark-laptop-09-broad', a: 'dark-laptop-09-broad' },
+    { n: '15', h: 'Ecological quality: intact is now brightest', d: 'The raster is inverted and hue-rotated on the dark map, so degraded farmland is dark and the intact sea and islands are bright. The legend ramp follows.', b: 'dark-laptop-04-quality', a: 'dark-laptop-04-quality' } ] }
+];
+const fig = (side, name) => `<figure class="${side}"><img loading="lazy" src="img/${side}-${name}.jpg" alt="${side === 'before' ? 'His version' : 'Our version'}: ${name}"><figcaption>${side === 'before' ? 'His version' : 'Ours'}</figcaption></figure>`;
+document.getElementById('groups').innerHTML = G.map(g => `<section class="band"><div class="wrap"><h2>${g.t}</h2><p class="intro">${g.i}</p>` +
+  g.p.map(p => `<div class="pair"><h3><span>${p.n}</span>${p.h}</h3><p>${p.d}</p><div class="shots${p.phone ? ' phone' : ''}${p.b ? '' : ' single'}">` +
+    (p.b ? fig('before', p.b) : '') + fig('after', p.a) + `</div></div>`).join('') + `</div></section>`).join('');
+const o = document.getElementById('open'), oi = o.querySelector('img');
+document.addEventListener('click', e => {
+  if (e.target.matches('figure img')) { oi.src = e.target.src; oi.alt = e.target.alt; o.classList.add('on'); }
+  else if (o.contains(e.target)) o.classList.remove('on');
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') o.classList.remove('on'); });
+}
+</script>
+</body>
+</html>
