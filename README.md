@@ -50,7 +50,12 @@ and `dark.html` (dark). Round 2 (`docs/round2-plan.md`, in its own folder so rou
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v2/ (light) and `v2/dark.html` (dark).
 Round 3, click on the map and a last "Explore the map yourself" chapter (`docs/round3-plan.md`, v2 frozen):
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v3/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v3/dark.html (dark).
+Round 4, one info card, a column on every area, swipe along the coast (`docs/round4-plan.md`, v2 and v3 frozen):
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/dark.html (dark).
+The v3 | v4 slider (drag the handle; both sides scroll together): https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare-dark.html (dark). It runs two maps at once, so it may be slow on older phones.
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
+- `tools/check-round4.mjs` checks round 4 without a browser (areas, coast order, column sizes, chapter layers, compare pages): `node tools/check-round4.mjs v4`.
