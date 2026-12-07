@@ -139,7 +139,14 @@ window.legend_none = function () { setLegend([]); };
         // Map credits as a small (i) button in the bottom-right corner, opened with a click (7 Dec): the open credits line ran over the legend.
         '.maplibregl-ctrl-bottom-right{position:fixed;z-index:7}',
         '.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{margin:0 8px 8px 0;font-size:11px}',
-        '.maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;box-shadow:0 1px 5px rgba(0,0,0,.2);opacity:.85}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;box-shadow:0 1px 5px rgba(0,0,0,.2);opacity:.9}',
+        // Folded: only the round button shows, without the credits pill around it (it read as a second outline, 7 Dec),
+        // and no blue focus glow after a tap; keyboard users still get a ring.
+        '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]){background:none !important;box-shadow:none;padding:0;min-height:0}',
+        '.maplibregl-ctrl-attrib-button{background-color:#fff !important;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent;outline:none}',
+        '.maplibregl-ctrl-attrib-button:focus{box-shadow:0 1px 4px rgba(0,0,0,.25) !important;outline:none}',
+        '.maplibregl-ctrl-attrib-button:focus-visible{box-shadow:0 0 0 2px #56b4e9 !important}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-button{position:static;display:block}',
         '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-inner{display:none}',
         '#legend{bottom:12px;right:44px;transition:bottom .5s ease}',
         '#legend .row{display:flex;align-items:center;gap:8px;margin-top:5px}',
