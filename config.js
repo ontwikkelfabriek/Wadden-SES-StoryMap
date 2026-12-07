@@ -12,10 +12,10 @@ var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fi
 // Feedback 10: compressed copies (1600 px) in data/photos, so a visit doesn't load them from Wikimedia; `file` is the Commons page.
 var CC_BY_SA = { '3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', '4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
 var PHOTOS = {
-    hero: { src: './data/photos/hero.jpg', file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', licence: '3.0', credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
-    landscape: { src: './data/photos/landscape.jpg', file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', licence: '4.0', credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
-    lines: { src: './data/photos/lines.jpg', file: 'Dornumersiel_aerial-2.jpg', licence: '3.0', credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
-    people: { src: './data/photos/people.jpg', file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', licence: '4.0', credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
+    hero: { src: './data/photos/hero.jpg', file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', licence: '3.0', title: 'Neuwerk in the German Wadden Sea (title page)', author: 'Ralf Roletschek', credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
+    landscape: { src: './data/photos/landscape.jpg', file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', licence: '4.0', title: 'Salt marsh at Noarderleech, Fryslân (part 1)', author: 'Dominicus Johannes Bergsma', credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
+    lines: { src: './data/photos/lines.jpg', file: 'Dornumersiel_aerial-2.jpg', licence: '3.0', title: 'Dornumersiel, East Frisia (part 2)', author: 'El Grafo, retouched by Saibo', credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
+    people: { src: './data/photos/people.jpg', file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', licence: '4.0', title: 'The Noorderhaven in Harlingen (part 3)', author: 'Agnes Monkelbaan', credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
 };
 // A full-screen photo page between the parts (Michael 4): a big title over a photo, no map layers.
 function photoPage(o) {
@@ -35,7 +35,9 @@ function chapter(o) {
         on[l[0]] = (WADDEN_DARK && /^units-.*-fill$/.test(l[0])) ? Math.min(l[1], 0.55) : l[1];
     });
     // Feedback 6: the chapter label sits above the title, in an accent colour.
-    var tag = '<span class="wad-tag"' + (o.tagColor ? ' style="color:' + o.tagColor + '"' : '') + '>' + o.tag + '</span>';
+    var accent = (WADDEN_DARK && o.tagColor === '#0072B2') ? '#56B4E9' : o.tagColor;   // the default blue is too dark on the dark map
+    var tag = '<span class="wad-tag"' + (accent ? ' style="color:' + accent + '"' : '') + '>' + o.tag + '</span>';
+    if (accent) o.html = o.html.replace('<div class="wad-stats">', '<div class="wad-stats" style="--accent:' + accent + '">');
     return {
         id: o.id, alignment: 'left', hidden: false, title: '', image: '', description: tag + '<h3>' + o.title + '</h3>' + o.html,
         location: o.location, mapAnimation: 'flyTo', rotateAnimation: false,
@@ -43,6 +45,15 @@ function chapter(o) {
         onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 800 }; }),
         onChapterExit: []
     };
+}
+// The credits at the end: groups of [content, attribution] rows.
+function credits(groups) {
+    // Folded by default, so the end of the story stays quiet; one click opens the list.
+    return '<details class="wad-credits"><summary class="wad-credits-h">Credits and sources</summary>' + groups.map(function (g) {
+        return '<span class="wad-credits-g">' + g[0] + '</span>' + g[1].map(function (r) {
+            return '<span class="wad-credits-r"><span class="wad-credits-c">' + r[0] + '</span><span class="wad-credits-a">' + r[1] + '</span></span>';
+        }).join('');
+    }).join('') + '</details>';
 }
 var OVERVIEW = { center: [7.1, 53.95], zoom: 6.2, pitch: 0, bearing: 0 };
 var config = {
@@ -63,14 +74,26 @@ var config = {
     title: 'Where does the Wadden Sea end?',
     subtitle: 'Three ways to draw the boundary of the Wadden Sea as a social-ecological system',
     byline: 'Monzer H. Sarker and Frans J. Sijtsma\nFaculty of Spatial Sciences, University of Groningen, The Netherlands\nWadden Sea SES Portal · November 2026 · Draft',
-    footer: 'Sources: administrative units from GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS); coastal municipalities after the ' +
-        '<a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>; ' +
-        'maritime zones from Marine Regions; Wadden Sea area from Baptist et al. (2019), Mendeley Data; WSR by height from the project data; ecological quality from GLOBIO (MSA, land), the Water Framework Directive (WISE, EEA; coastal and transitional water) and OSPAR (sea). Areas measured in ETRS89 / UTM zone 32N.<br>' +
-        'Photos from Wikimedia Commons: ' + [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
-            var c = p.credit.replace(', Wikimedia Commons', '').replace(', CC BY-SA ' + p.licence, '');
-            return '<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + c + '</a>, ' +
-                '<a href="' + CC_BY_SA[p.licence] + '" target="_blank">CC BY-SA ' + p.licence + '</a>'; }).join('; ') + '.<br>' +
-        'Basemap © OpenStreetMap contributors © CARTO. Built with the <a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a>.',
+    // A credits section like ArcGIS StoryMaps' credits block: content on the left, attribution on the right (stacked on phones).
+    footer: credits([
+        ['Data', [
+            ['Administrative units', 'GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS)'],
+            ['Coastal municipalities', 'After the <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>'],
+            ['Maritime zones', 'Marine Regions'],
+            ['Wadden Sea area', 'Baptist et al. (2019), Mendeley Data'],
+            ['Wadden Sea Region by height', 'Project data'],
+            ['Ecological quality', 'GLOBIO (MSA, land); Water Framework Directive (WISE, EEA; coastal and transitional water); OSPAR (sea)'],
+            ['Areas', 'Measured in ETRS89 / UTM zone 32N']
+        ]],
+        ['Photos', [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
+            return ['<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + p.title + '</a>',
+                p.author + ', <a href="' + CC_BY_SA[p.licence] + '" target="_blank">CC BY-SA ' + p.licence + '</a>, Wikimedia Commons'];
+        })],
+        ['Map', [
+            ['Base map', '© OpenStreetMap contributors © CARTO'],
+            ['Story template', '<a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a> (opengeos, MIT)']
+        ]]
+    ]),
     chapters: [
         chapter({
             id: 'why', legend: 'why', location: OVERVIEW,

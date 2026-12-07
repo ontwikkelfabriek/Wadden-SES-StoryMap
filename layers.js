@@ -84,7 +84,8 @@ window.legend_none = function () { setLegend([]); };
         'background:linear-gradient(180deg,rgba(10,32,45,.45),rgba(10,32,45,.78))' + (config.heroImage ? ',url(\'' + config.heroImage + '\') center/cover' : '') + ' !important;color:#fff !important;text-align:center}',
         '#header .wad-credit{position:absolute;right:14px;bottom:10px}',
         // Michael 4: full-screen photo pages between the parts
-        '.step.wad-photo-step{opacity:1 !important;padding-bottom:0 !important}',
+        // A stretch of open map after each photo page, so the next text box doesn't butt against the photo.
+        '.step.wad-photo-step{opacity:1 !important;padding-bottom:45vh !important}',
         '.step.wad-photo-step > div{background:none !important;padding:0 !important}',
         '.step.wad-photo-step p{margin:0}',
         '.wad-photo{position:relative;height:100vh;width:100%;background-size:cover;background-position:center;display:flex;align-items:flex-end}',
@@ -104,10 +105,25 @@ window.legend_none = function () { setLegend([]); };
         '.step{opacity:.06;transition:opacity .45s ease}', '.step.active{opacity:1}',
         // Feedback 6: the chapter label above the title, in an accent colour.
         '.step .wad-tag{font-weight:600;letter-spacing:.09em}',
+        // A few touches of colour in the text boxes (the user, 7 Dec): key terms, table heads, the stats in the chapter's colour.
+        '.step b{color:' + (dark ? '#a8d8f5' : '#17496b') + '}',
+        '.step th{color:' + (dark ? '#7cc4ff' : '#2f6d9e') + ';border-bottom:2px solid ' + (dark ? 'rgba(124,196,255,.45)' : 'rgba(47,109,158,.4)') + ' !important}',
+        '.step td[style] b{color:inherit}', '.step td:first-child{font-weight:600;color:' + (dark ? '#cfe6f7' : '#17496b') + '}',
+        '.step .wad-stats{border-top-color:var(--accent,currentColor) !important}', '.step .wad-stats b{color:var(--accent) !important}',
         // Feedback 9: the footer (sources) above the legend.
         '#footer{z-index:7 !important}',
         '.step div{font-size:16.5px !important;line-height:1.6 !important}',
-        '#footer{font-size:12.5px}',
+        // Credits like ArcGIS StoryMaps' credits block: a quiet section after the story, content left, attribution right.
+        '#footer{text-align:left !important;line-height:1.45 !important;padding:5vh max(5vw,16px) 5vh !important;box-sizing:border-box;font-size:13.5px;background:#f6f5f1;color:#55606a;overflow-wrap:anywhere}',
+        '#footer p{margin:0}',
+        '.wad-credits{display:block;max-width:880px;margin:0 auto}',
+        '.wad-credits-h{font-family:var(--serif);font-size:1.25rem;font-weight:700;color:#14232f;cursor:pointer;list-style-position:inside;padding:.2em 0}',
+        '.wad-credits[open] .wad-credits-h{margin-bottom:.3em}', '.wad-credits-c a{text-decoration:none}',
+        '.wad-credits-g{display:block;margin:1.6em 0 .3em;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#2f6d9e}',
+        '.wad-credits-r{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:28px;padding:.55em 0;border-top:1px solid rgba(0,0,0,.09)}',
+        '.wad-credits-c{color:#22313b;font-weight:600}',
+        '#footer a{text-underline-offset:2px}',
+        '@media (max-width:750px){.wad-credits-r{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px}#footer{font-size:12.5px}}',
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
         'font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:270px;max-height:45vh;overflow:auto}',
         '#legend:empty{display:none}',
@@ -127,11 +143,12 @@ window.legend_none = function () { setLegend([]); };
         '.step table{font-size:12px}.step th,.step td{padding:3px 5px 3px 0}.step h3{font-size:1.45rem !important}}'
     ].concat(dark ? [
         '.step > div.dark{background:rgba(16,24,32,.78) !important;color:#e8eef2 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.08);border-radius:8px}',
-        '.step .wad-stats{border-top-color:#cfd8de !important;border-bottom-color:rgba(255,255,255,.15) !important}',
-        '.step .wad-stats > div{color:#a9b6bf !important}', '.step .wad-stats b{color:#fff !important}',
-        '.step th,.step td{border-bottom-color:rgba(255,255,255,.15) !important}', '.wad-tag{color:#9fb0bb}',
+        '.step .wad-stats{border-bottom-color:rgba(255,255,255,.15) !important}',
+        '.step .wad-stats > div{color:#a9b6bf !important}',
+        '.step td{border-bottom-color:rgba(255,255,255,.15) !important}',
         '#legend{background:rgba(16,24,32,.85) !important;color:#e8eef2 !important;border:1px solid rgba(255,255,255,.1)}',
-        '#footer.dark{background:#10181f !important;color:#a9b6bf}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
+        '#footer.dark{background:#10181f !important;color:#a9b6bf}', '#footer.dark .wad-credits-h,#footer.dark .wad-credits-c{color:#e8eef2}',
+        '#footer.dark .wad-credits-g{color:#7cc4ff}', '#footer.dark .wad-credits-r{border-top-color:rgba(255,255,255,.1)}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
     ] : [
         // Feedback 12: light text boxes like the dark ones (rounded, blur), with a soft shadow and darker headings.
         '.step > div.light{background:rgba(255,255,255,.86) !important;color:#333 !important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);' +
