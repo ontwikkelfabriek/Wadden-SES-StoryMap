@@ -311,7 +311,8 @@
             zoom: config.chapters[0].location.zoom,
             bearing: config.chapters[0].location.bearing,
             pitch: config.chapters[0].location.pitch,
-            interactive: false
+            interactive: false,
+            attributionControl: { compact: true }   // credits behind a small (i) button (layers.js)
         });
 
         // Create inset map if enabled

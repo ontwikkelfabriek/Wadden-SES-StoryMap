@@ -136,6 +136,12 @@ window.legend_none = function () { setLegend([]); };
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
         'font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:270px;max-height:45vh;overflow:auto}',
         '#legend:empty{display:none}',
+        // Map credits as a small (i) button in the bottom-right corner, opened with a click (7 Dec): the open credits line ran over the legend.
+        '.maplibregl-ctrl-bottom-right{position:fixed;z-index:7}',
+        '.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{margin:0 8px 8px 0;font-size:11px}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;box-shadow:0 1px 5px rgba(0,0,0,.2);opacity:.85}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-inner{display:none}',
+        '#legend{bottom:12px;right:44px}',
         '#legend .row{display:flex;align-items:center;gap:8px;margin-top:5px}',
         '#legend .sw{flex:0 0 26px;height:13px;border-radius:2px}',
         '.step .wad-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #333;border-bottom:1px solid #ddd;margin-top:10px;padding:0}',
@@ -145,7 +151,7 @@ window.legend_none = function () { setLegend([]); };
         '.step th,.step td{text-align:left;padding:4px 6px 4px 0;border-bottom:1px solid #ddd;vertical-align:top}',
         '.wad-tag{display:inline-block;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:' + (dark ? '#7cc4ff' : '#2f6d9e') + '}',
         // Feedback 3 and 4: on phones the legend goes to the bottom, the text column gets wider and the table smaller.
-        '@media (max-width:750px){#legend{left:8px;right:8px;top:auto;bottom:26px;font-size:11px;max-width:none;max-height:24vh;padding:7px 10px}',
+        '@media (max-width:750px){#legend{left:8px;right:42px;top:auto;bottom:8px;font-size:11px;max-width:none;max-height:24vh;padding:7px 10px}',
         '#legend .row{margin-top:3px}#inset-map{display:none}',
         '.step > div{padding:18px 16px !important}.step div{font-size:15px !important}',
         '.step.wad-photo-step{width:100% !important;margin:0 !important}',
@@ -156,6 +162,8 @@ window.legend_none = function () { setLegend([]); };
         '.step .wad-stats > div{color:#a9b6bf !important}',
         '.step td{border-bottom-color:rgba(255,255,255,.15) !important}',
         '#legend{background:rgba(16,24,32,.85) !important;color:#e8eef2 !important;border:1px solid rgba(255,255,255,.1)}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(16,24,32,.85) !important;color:#c8d2d8}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button{filter:invert(1)}',
         '#footer.dark{background:#10181f !important;color:#a9b6bf}', '#footer.dark .wad-credits-h,#footer.dark .wad-credits-c{color:#e8eef2}',
         '#footer.dark .wad-credits-g{color:#7cc4ff}', '#footer.dark .wad-credits-r{border-top-color:rgba(255,255,255,.1)}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
     ] : [
@@ -264,6 +272,8 @@ document.addEventListener('DOMContentLoaded', markPhotoPages);
 
 function addWaddenLayers(map) {
     markPhotoPages();
+    // Start with the map credits folded into the (i) button; MapLibre opens them on load.
+    document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function (e) { e.classList.remove("maplibregl-compact-show"); e.removeAttribute("open"); });
     padView(map);
 
     // Draw project layers under the basemap's place labels, so city names stay readable.
