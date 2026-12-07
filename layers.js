@@ -224,13 +224,15 @@ function padView(map) {
 // system for reduced motion get a jump and no drift (MapLibre turns flyTo into jumpTo for them).
 var WAD_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var wadActive = null;
+// The turn starts gently (the first 15 % speeds up from rest), then runs at an even pace.
+function wadDriftEase(t) { var a = 0.15, k = 1 / (1 - a / 2); return t < a ? k * t * t / (2 * a) : k * (t - a / 2); }
 function wadMove(map, chapter) {
     wadActive = chapter.id;
     map[chapter.mapAnimation || 'flyTo'](chapter.location);
     if (!chapter.drift || WAD_REDUCED) return;
     map.once('moveend', function () {
         if (wadActive !== chapter.id) return;   // the reader scrolled on before the flight ended
-        map.rotateTo(map.getBearing() + chapter.drift, { duration: chapter.driftMs || 30000, easing: function (t) { return t; } });
+        map.rotateTo(map.getBearing() + chapter.drift, { duration: chapter.driftMs || 30000, easing: wadDriftEase });
     });
 }
 
