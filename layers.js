@@ -143,9 +143,10 @@ window.legend_none = function () { setLegend([]); };
         // Folded: only the round button shows, without the credits pill around it (it read as a second outline, 7 Dec),
         // and no blue focus glow after a tap; keyboard users still get a ring.
         '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]){background:none !important;box-shadow:none;padding:0;min-height:0}',
-        '.maplibregl-ctrl-attrib-button{background-color:#fff !important;border-radius:50%;box-shadow:0 1px 4px rgba(0,0,0,.25);-webkit-tap-highlight-color:transparent;outline:none}',
-        '.maplibregl-ctrl-attrib-button:focus{box-shadow:0 1px 4px rgba(0,0,0,.25) !important;outline:none}',
-        '.maplibregl-ctrl-attrib-button:focus-visible{box-shadow:0 0 0 2px #56b4e9 !important}',
+        // A quiet button (7 Dec: 'I don't want to draw focus to it'): small, grey, faint, no shadow, no focus colour.
+        '.maplibregl-ctrl-attrib-button{background-color:transparent !important;background-size:18px !important;background-repeat:no-repeat !important;background-position:center !important;box-shadow:none !important;opacity:.35;-webkit-tap-highlight-color:transparent;outline:none !important;filter:grayscale(1)}',
+        '@media (hover:hover){.maplibregl-ctrl-attrib-button:hover{opacity:.6}}',
+        '.maplibregl-ctrl-attrib a{color:inherit !important}',
         '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-button{position:static;display:block}',
         '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-inner{display:none}',
         '#legend{bottom:12px;right:44px;transition:bottom .5s ease}',
@@ -170,7 +171,7 @@ window.legend_none = function () { setLegend([]); };
         '.step td{border-bottom-color:rgba(255,255,255,.15) !important}',
         '#legend{background:rgba(16,24,32,.85) !important;color:#e8eef2 !important;border:1px solid rgba(255,255,255,.1)}',
         '.maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(16,24,32,.85) !important;color:#c8d2d8}',
-        '.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button{filter:invert(1)}',
+        '.maplibregl-ctrl-attrib.maplibregl-compact .maplibregl-ctrl-attrib-button{filter:grayscale(1) invert(1)}',
         '#footer.dark{background:#10181f !important;color:#a9b6bf}', '#footer.dark .wad-credits-h,#footer.dark .wad-credits-c{color:#e8eef2}',
         '#footer.dark .wad-credits-g{color:#7cc4ff}', '#footer.dark .wad-credits-r{border-top-color:rgba(255,255,255,.1)}', '.step [style*="0072B2"]{color:#56B4E9 !important}', 'a,a:visited{color:#7cc4ff !important}'
     ] : [
