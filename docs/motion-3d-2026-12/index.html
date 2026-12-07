@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion and 3D for the Wadden story map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a colleague's field notes after taking two good story maps apart: what they do, why it works, what we take.
+   IDEA: the same tide-table sheet as the before/after page, so the two read as one series.
+   PICTURE: their screenshots next to our own 3D trials.
+   COLOUR and TYPE: mud-grey ground, sea teal ink, sand for "ours"; Source Serif 4 titles, Source Sans 3 text. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f2ec,#14191b);--band:light-dark(#e9e6dc,#1b2225);--ink:light-dark(#1d2a2f,#e6ebec);--mute:light-dark(#5b676b,#9aa8ad);
+  --sea:light-dark(#17505c,#7fc1cc);--sand:light-dark(#a8792e,#e2b66b);--line:light-dark(#d6d1c3,#2c3639);--card:light-dark(#fff,#20282b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band:nth-of-type(even){background:var(--band)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:#17505c;color:#f4f2ec}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
+h2{font-size:clamp(23px,2.5vw,31px);margin-bottom:8px}
+h3{font-size:19px;margin:26px 0 6px}
+.draft{display:inline-block;background:#e2b66b;color:#1d2a2f;font-weight:600;font-size:13px;padding:3px 9px;border-radius:4px;margin-bottom:14px}
+.lead{max-width:70ch;font-size:17px;opacity:.94;margin:14px 0 18px}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:15px}
+.links a{color:#f4f2ec;font-weight:600;text-underline-offset:3px}
+p{max-width:76ch}
+.intro{color:var(--mute);max-width:74ch}
+.shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0 6px}
+.shots.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+figure img{display:block;width:100%;height:auto;cursor:zoom-in}
+figcaption{font-size:13.5px;padding:7px 11px;color:var(--mute);border-top:1px solid var(--line)}
+figure.ours figcaption{color:var(--sand);font-weight:600}
+ul.why{padding-left:1.1em;max-width:80ch}ul.why li{margin:0 0 7px}
+code{font-size:.9em;background:var(--band);padding:1px 4px;border-radius:3px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--sea);font-weight:600;border-bottom:2px solid var(--sea)}
+td:first-child{font-weight:600;white-space:nowrap}
+.sug{counter-reset:s;list-style:none;padding:0;margin:0}
+.sug li{counter-increment:s;position:relative;padding:10px 0 10px 46px;border-top:1px solid var(--line);max-width:90ch}
+.sug li::before{content:counter(s);position:absolute;left:0;top:9px;width:32px;height:32px;border-radius:50%;background:var(--sea);color:var(--bg);font-weight:600;display:grid;place-items:center;font-size:14px}
+.sug b{color:var(--ink)}
+.tag{font-size:12px;font-weight:600;letter-spacing:.03em;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin-left:6px;white-space:nowrap}
+.tag.s{color:#2f8f5b;border-color:#2f8f5b}.tag.m{color:var(--sand);border-color:var(--sand)}.tag.l{color:#c0573e;border-color:#c0573e}
+.note ul{margin:6px 0 0}.note{border-left:3px solid var(--sand);padding:4px 0 4px 14px;margin:16px 0;max-width:80ch}
+.open{position:fixed;inset:0;background:rgba(10,14,16,.92);display:none;align-items:center;justify-content:center;z-index:9;padding:2vw;cursor:zoom-out}
+.open.on{display:flex}.open img{max-width:100%;max-height:100%}
+footer.band{color:var(--mute);font-size:14px}footer a,.intro a,p a{color:var(--sea)}
+@media(max-width:700px){.shots,.shots.three{grid-template-columns:minmax(0,1fr)}td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <span class="draft">Draft, not reviewed</span>
+  <h1>Why US Solar and Strasbourg feel alive, and how our story map can too</h1>
+  <p class="lead">I took the two examples apart, their code and every chapter, and tried the main ideas on our own map. The short answer: they are not built from better data or a better template. It is the <b>camera</b>: every chapter is tilted, turned and slowly flown into, and the most important places get a close, three-dimensional look. All 13 of our chapters look straight down, facing north, so ours reads as a series of flat maps.</p>
+  <div class="links">
+    <a href="https://elliottbaker.github.io/us-solar-storymap/">US Solar</a>
+    <a href="https://voyage-numerique.strasbourg.eu/fig2026/">Strasbourg (fig2026)</a>
+    <a href="https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/">Ours, light</a>
+    <a href="https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/dark.html">Ours, dark</a>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <h2>1 · US Solar: what makes it move</h2>
+  <p class="intro">Both use the same MapLibre template as we do (opengeos, MapLibre 4.7.1, Scrollama). Everything below is a setting or a few lines of code, not a different product.</p>
+  <div class="shots">
+    <figure><img src="img/solar-laptop-00-title.jpg" alt="US Solar title over the map"><figcaption>The title page: a huge serif title straight on the map, with no box and only a soft shadow. The data is already there behind it.</figcaption></figure>
+    <figure><img src="img/solar-laptop-11-solar-star.jpg" alt="Solar Star flyover over satellite imagery"><figcaption>A "marquee" chapter: the camera flies down to 45° over satellite photos and turns slowly while you read. Labels appear once it lands.</figcaption></figure>
+  </div>
+  <h3>The camera</h3>
+  <ul class="why">
+    <li><b>Tilt and turn in almost every close chapter.</b> Pitch 30–45°, bearing −30° to +25°. Overviews stay flat (pitch 0), so switching between flat and tilted <i>is</i> the rhythm: overview, dive, overview.</li>
+    <li><b>Two kinds of move, chosen per chapter.</b> <code>flyTo</code> (zooms out, arcs over, zooms in) for long jumps; <code>easeTo</code> (straight) for short ones. The duration is set on purpose: 5,000 ms for the dives to the three big plants, so they feel like a descent; 2,500 ms for state close-ups; 300 ms for photo pages, so the map doesn't move under a photo.</li>
+    <li><b>A slow drift after landing.</b> On two marquee chapters the map turns another 40° over 20 seconds at a constant speed (linear easing, no braking). The map keeps living while you read. They cut it from 180° to 40° because satellite tiles couldn't load fast enough during a wide turn.</li>
+    <li><b>Photo page first, reveal second.</b> Each era opens with a full-screen photo while the camera holds still. The flight and the recolouring happen on the <i>next</i> card, in the clear, so the best moment isn't hidden under a photo.</li>
+    <li><b>Wide shots fit the screen.</b> Overviews use a box (<code>fitBounds</code>) instead of a fixed zoom, so the whole US also fits on a phone.</li>
+  </ul>
+  <h3>3D, only where it pays</h3>
+  <ul class="why">
+    <li><b>Terrain, hillshade and satellite photos switch on only for the three marquee chapters.</b> Elsewhere it's a calm dark map. That's why the dives feel special: 3D is the reward, not the wallpaper.</li>
+    <li><b>Small tricks that make it smooth:</b>
+      <ul>
+        <li>Terrain is switched on only after the camera lands: <code>setTerrain</code> during a flight cancels the flight.</li>
+        <li>The satellite layer becomes visible the moment the chapter starts, so its tiles load during the descent. It fades in over 900 ms on landing and fades out at once on leaving.</li>
+        <li>Each tile's own 300 ms fade is switched off, so no dark seams flash through.</li>
+      </ul></li>
+    <li><b>Sky:</b> an atmosphere layer gives a horizon whenever the map is tilted.</li>
+  </ul>
+  <h3>The data moves too</h3>
+  <div class="shots">
+    <figure><img src="img/solar-laptop-02-dawn-cover.jpg" alt="Full-screen era photo"><figcaption>Era cover: a full-screen photo with a dark wash and vignette, fading in over 1.1 s. Title in uppercase serif, no box.</figcaption></figure>
+    <figure><img src="img/solar-laptop-03-dawn.jpg" alt="Era data card with chart"><figcaption>The next card: the map recolours and a small chart shows the 1985–2025 total with this era lit in gold.</figcaption></figure>
+  </div>
+  <ul class="why">
+    <li><b>"This era" in gold, "built earlier" as a dim olive ghost,</b> drawn at the same size. You see where things are new against what was already there.</li>
+    <li><b>A live badge</b> in the top-right corner always says which period you're looking at.</li>
+    <li><b>The climax recolours by meaning:</b> Texas orange, California blue. The same two colours appear in the words of the title.</li>
+  </ul>
+  <h3>The look</h3>
+  <ul class="why">
+    <li><b>One accent colour does everything:</b> dots, links, the badge, the chart and a 3 px line on the left edge of every text box all use the same gold.</li>
+    <li><b>Frosted boxes:</b> 62% dark, 7 px blur, a thin light border, 8 px corners and a deep soft shadow.</li>
+    <li><b>Serif body text</b> (Palatino/Iowan, 1.06 rem, line height 1.62) with sans-serif titles. It reads like an article, not an app.</li>
+    <li><b>Text boxes stay put</b> (<code>position: sticky</code>, 12% from the top) while the map moves behind them, and chapters are long (85% of the screen of scrolling), so you have time to watch. Inactive chapters fade to 25%.</li>
+    <li><b>A quiet ending:</b> small credits in 12 px, then one last full-screen photo, "Thanks for scrolling".</li>
+  </ul>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>2 · Strasbourg: the lighter one, with the 3D</h2>
+  <p class="intro">A light, institutional story (four landscape stories for the 2026 geography festival). Its 3D feeling comes from three things together: <b>aerial photos draped over real terrain</b>, <b>a very slow camera</b> and <b>a big turn between chapters</b>.</p>
+  <div class="shots three">
+    <figure><img src="img/stras-laptop-01-0.jpg" alt="Strasbourg chapter 1"><figcaption>Chapter 1: aerial photo, 30° tilt, the park's outline in green.</figcaption></figure>
+    <figure><img src="img/stras-laptop-02-1.jpg" alt="Strasbourg chapter 2"><figcaption>Chapter 2: closer (zoom 16), 42.5° tilt, turned −41°.</figcaption></figure>
+    <figure><img src="img/stras-laptop-03-2.jpg" alt="Strasbourg chapter 3 in 1950"><figcaption>Chapter 3: the 1950 photo replaces today's, the camera has swung round to +55° and the old tower stands up in 3D.</figcaption></figure>
+  </div>
+  <ul class="why">
+    <li><b>Very slow flights.</b> <code>speed</code> 0.1–0.4 (MapLibre's default is 1.2). The camera floats like a drone instead of jumping.</li>
+    <li><b>Walking around a place.</b> Consecutive chapters on the same spot change the bearing a lot (−41° → +55° → +110°). You orbit the place, which is the "3D view around it" feeling.</li>
+    <li><b>Close and steep:</b> zoom 14–16 and pitch 30–50° for places; flat zoom 11–12 only to introduce a new area.</li>
+    <li><b>Real relief:</b> Mapterhorn terrain (free, exaggeration 1.2) plus a light hillshade. The Vosges valleys come out of the photo.</li>
+    <li><b>Then and now:</b> IGN aerial photos from 1950 and 2024 swap per chapter, and a "1950↔2020" button lets the reader flip them.</li>
+    <li><b>3D buildings</b> at 60% opacity from the base map's building heights. One landmark is drawn as its own salmon-coloured block.</li>
+    <li><b>Light boxes:</b> white at 90%, Atkinson Hyperlegible, a photo gallery per chapter, and the legend behind a "+" button.</li>
+  </ul>
+  <div class="note"><b>What not to copy from Strasbourg:</b>
+    <ul>
+      <li>Justified text with very long boxes.</li>
+      <li>Aerial photos loaded through slow WMS map services: my screenshot tool gave up on its later chapters while their photos were still loading.</li>
+      <li>Logos stacked in titles.</li>
+    </ul></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>3 · Tried on our map</h2>
+  <p class="intro">I added these to a scratch copy of our map. Nothing is changed in the live version. Each picture is one chapter's camera with one idea switched on.</p>
+  <div class="shots">
+    <figure><img src="img/ours-dark-laptop-09-broad.jpg" alt="Our broad chapter now"><figcaption>Ours today: pitch 0, bearing 0, like all 13 chapters.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-dark-a-tilted-overview.jpg" alt="Tilted overview"><figcaption>A · The same lines at 62° tilt with a misty horizon. The Wadden Sea reads as a coast you look along.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-index-b-three-slabs.jpg" alt="Three definitions as stacked plates"><figcaption>B · The three definitions as stacked plates: broad at the bottom, default in the middle, narrow on top. This would be our own signature shot.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-dark-b-three-slabs.jpg" alt="Stacked plates, dark"><figcaption>B, dark version. The camera could circle it in the comparison chapter.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-dark-c-terrain-islands.jpg" alt="Tidal flats at a low angle"><figcaption>C · Tidal flats and gullies near Harlingen at 65°. From low down the gullies read as a landscape.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-index-d-harlingen-buildings.jpg" alt="Harlingen in 3D"><figcaption>D · Harlingen in 3D from the base map's own building heights: the photo chapter on the Noorderhaven, as a place on the map.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-dark-d-harlingen-buildings.jpg" alt="Harlingen in 3D, dark"><figcaption>D, dark version.</figcaption></figure>
+    <figure class="ours"><img src="img/proto-dark-e-aerial-noarderleech.jpg" alt="Aerial photo of Noarderleech"><figcaption>E · The Noarderleech salt marsh in the Dutch aerial photo (PDOK, free, no key), tilted. The white is open water, which this photo set doesn't cover; that needs a fix before use.</figcaption></figure>
+  </div>
+  <p class="note"><b>An honest limit:</b> the Wadden Sea is flat. Terrain at 12 times its real height still added almost nothing in C: dunes of 20 m don't make mountains. Our 3D feeling has to come from <b>tilt, turning, the horizon, plates and buildings</b>, not from relief. That's also good news: those are cheap to draw, even on phones.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>4 · Suggestions for our story map</h2>
+  <p class="intro">Effort: <span class="tag s">S</span> settings only, <span class="tag m">M</span> some code, <span class="tag l">L</span> new data or a careful build. Each applies to both versions.</p>
+
+  <h3>Camera and motion</h3>
+  <ol class="sug">
+    <li><b>Give every close chapter a tilt and a direction.</b> Pitch 40–60°, bearing varied ±15–40°, and keep the overviews flat. This one change does most of the work. <span class="tag s">S</span></li>
+    <li><b>Slow the flights down.</b> <code>speed</code> 0.4–0.6 and <code>curve</code> 1.3 for long jumps; <code>easeTo</code> with 2.5–5 s for short ones. Set a duration on every chapter: today ours use the defaults. <span class="tag s">S</span></li>
+    <li><b>Orbit the key places.</b> Two or three chapters on the same spot, with the bearing swinging 60–90° each time, like Strasbourg. Candidates: the Dollard (where three definitions meet), Sylt and the Danish part, and Noord-Holland. <span class="tag s">S</span></li>
+    <li><b>A slow drift after landing</b> on 3–4 marquee chapters only: 30–40° over 20 s, constant speed. Our template has this, but it is fixed at 180°: make the angle and time a per-chapter setting, as US Solar did. <span class="tag m">M</span></li>
+    <li><b>Hold still under photo pages, and reveal on the next card.</b> Our three photo pages should keep the camera where it is (300 ms) so the next chapter's flight is seen in the clear. <span class="tag s">S</span></li>
+    <li><b>Fit the overviews to a box</b> (<code>fitBounds</code> plus our phone padding) so the whole region always fits, tilted or not. <span class="tag m">M</span></li>
+    <li><b>Respect "reduce motion".</b> Readers who switched it on in their system get instant jumps and no drift. <span class="tag s">S</span></li>
+  </ol>
+
+  <h3>3D</h3>
+  <ol class="sug" start="8" style="counter-reset:s 7">
+    <li><b>A tilted title and overview with a horizon</b> (trial A): sky and mist colours matched to each version. <span class="tag s">S</span></li>
+    <li><b>The three definitions as stacked plates</b> in the comparison chapter (trial B), with the camera circling once. It shows "broad contains default contains narrow" in one look. <span class="tag m">M</span></li>
+    <li><b>The tidal flats from a low angle</b> (trial C) for the chapter on the Wadden Sea area: the gullies become the subject. <span class="tag s">S</span></li>
+    <li><b>3D towns for the people chapter</b> (trial D): Harlingen, perhaps Esbjerg or Husum. Free from the base map, with no new data. <span class="tag s">S</span></li>
+    <li><b>Raise the land units by a figure</b>, for example population or people per km² per municipality, as 3D blocks: "where the people of the Wadden region live". This needs the Eurostat population per municipality, which we don't have yet. <span class="tag l">L</span></li>
+    <li><b>The Wadden Sea Region by height in 3D</b>, with the land below sea level actually lower: −10 to +5 m is the definition itself. It needs a test with a height map strongly exaggerated (×50 or more); not tried yet. <span class="tag l">L</span></li>
+    <li><b>Switch 3D on only after landing</b>, and only for the chapters that use it (US Solar's lesson), so phones stay smooth. <span class="tag m">M</span></li>
+  </ol>
+
+  <h3>Aerial photos, as moments only</h3>
+  <p>You chose a drawn base map over satellite on 4 December. That stays. This is US Solar's use: a photo that fades in for one close-up and fades out when you move on.</p>
+  <ol class="sug" start="15" style="counter-reset:s 14">
+    <li><b>Marquee flyovers with an aerial photo</b> (trial E): Noarderleech salt marsh, the Harlingen harbour, Dornumersiel. Free sources: PDOK for the Netherlands; for Germany and Denmark, open state photo services to check. Use US Solar's loading trick so no grey seams flash. <span class="tag m">M</span></li>
+    <li><b>Then and now</b>, like Strasbourg's 1950↔2020: an old aerial photo of a dyke or harbour against today's. It depends on finding old photos as map tiles, still to check. <span class="tag l">L</span></li>
+  </ol>
+
+  <h3>Data that moves</h3>
+  <ol class="sug" start="17" style="counter-reset:s 16">
+    <li><b>Ghosts of the previous definition.</b> When default appears, broad stays visible but dimmed; in the narrow chapter both earlier ones stay as ghosts. It's US Solar's "built earlier" trick, and you see the region shrink. <span class="tag s">S</span></li>
+    <li><b>A live badge</b> top-right: "Default · 47,667 km²", changing per chapter. <span class="tag m">M</span></li>
+    <li><b>Labels that appear on landing</b> for named places (Harlingen, Tønder, the Dollard), in a small dark box, instead of a busy map full of names. <span class="tag m">M</span></li>
+    <li><b>A small bar chart in the comparison card:</b> the three areas, the current one lit in its colour. <span class="tag m">M</span></li>
+  </ol>
+
+  <h3>Look</h3>
+  <ol class="sug" start="21" style="counter-reset:s 20">
+    <li><b>A map-first title:</b> the big serif title directly on a tilted map, the subtitle in letter-spaced capitals. Our photo title can stay as an alternative. <span class="tag s">S</span></li>
+    <li><b>Text boxes that stay put</b> (sticky) while the map moves, with longer chapters for the marquee moments, so there is time to watch the flight. <span class="tag s">S</span></li>
+    <li><b>Full-screen photo pages that crossfade</b> (1.1 s) with a dark wash and vignette, instead of scrolling past like a box. <span class="tag m">M</span></li>
+    <li><b>A 3 px line in the definition's colour</b> on the left edge of each text box, which we already have as the accent colour. <span class="tag s">S</span></li>
+    <li><b>Try serif body text in the boxes</b> (we use sans-serif now). It makes it read like an article; a matter of taste, to try in one version first. <span class="tag s">S</span></li>
+  </ol>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>5 · Suggested order</h2>
+  <table>
+    <tr><th>Step</th><th>What</th><th>Why first</th></tr>
+    <tr><td>1 · Camera</td><td>Suggestions 1, 2, 3, 5, 7, 17: tilt, direction, speed, orbits, ghosts</td><td>Settings only, no risk, and most of the "alive" feeling.</td></tr>
+    <tr><td>2 · Signature 3D</td><td>8, 9, 10, 11, 14: horizon, stacked plates, tidal flats, 3D towns</td><td>Our own 3D moments, without new data.</td></tr>
+    <tr><td>3 · Flyovers</td><td>4, 15, 19, 22: drift, aerial moments, labels, sticky boxes</td><td>The marquee chapters, once the camera is right.</td></tr>
+    <tr><td>4 · New data</td><td>12, 13, 16, 18, 20: population blocks, height in 3D, then and now, badge, chart</td><td>Each needs data we don't have yet, or a test first.</td></tr>
+  </table>
+  <p>After each step: screenshots of both versions at laptop and phone size, then a check in a real browser and on your phone. The 3D chapters of both examples went blank in my headless screenshot tool, so tilted 3D has to be judged on a real screen.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Sources: the code of <a href="https://github.com/elliottbaker/us-solar-storymap">elliottbaker/us-solar-storymap</a> (MIT) and <a href="https://voyage-numerique.strasbourg.eu/fig2026/">voyage-numerique.strasbourg.eu/fig2026</a>, read and screenshotted on 7 Dec 2026. The trials use Terrarium heights (AWS), PDOK aerial photos and CARTO base maps. Our story map: <a href="https://github.com/ontwikkelfabriek/Wadden-SES-StoryMap">ontwikkelfabriek/Wadden-SES-StoryMap</a>.
+</div></footer>
+<div class="open" id="open"><img alt=""></div>
+<script>
+const o=document.getElementById('open'),oi=o.querySelector('img');
+document.addEventListener('click',e=>{if(e.target.matches('figure img')){oi.src=e.target.src;oi.alt=e.target.alt;o.classList.add('on')}else if(o.contains(e.target))o.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')o.classList.remove('on')});
+</script>
+</body>
+</html>
