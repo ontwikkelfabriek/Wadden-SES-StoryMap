@@ -48,7 +48,7 @@ var LEGEND_ITEMS = {
     plateBroad: ['Broad SES (bottom plate)', fillSwatch(C.broad, .8)],
     plateDef: ['Default SES (middle plate)', fillSwatch(C.def, .8)],
     plateNar: ['Narrow SES (top plate)', fillSwatch(C.narrow, .8)],
-    aerial: ['Aerial photo (PDOK, latest)', 'background:linear-gradient(135deg,#6f7d55,#a9a37c 45%,#8b6f5a)'],
+    aerial: ['Aerial photo © Beeldmateriaal Nederland / PDOK', 'background:linear-gradient(135deg,#6f7d55,#a9a37c 45%,#8b6f5a)'],
     buildings: ['Buildings in 3D (OpenStreetMap heights)', fillSwatch(WADDEN_DARK_MAP ? '#8a9196' : '#c9ced2', 1, WADDEN_DARK_MAP ? '#b9c0c4' : '#9aa2a8')]
 };
 
@@ -141,7 +141,7 @@ window.legend_none = function () { setLegend([]); };
         '.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{margin:0 8px 8px 0;font-size:11px}',
         '.maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;box-shadow:0 1px 5px rgba(0,0,0,.2);opacity:.85}',
         '.maplibregl-ctrl-attrib.maplibregl-compact:not([open]) .maplibregl-ctrl-attrib-inner{display:none}',
-        '#legend{bottom:12px;right:44px}',
+        '#legend{bottom:12px;right:44px;transition:bottom .5s ease}',
         '#legend .row{display:flex;align-items:center;gap:8px;margin-top:5px}',
         '#legend .sw{flex:0 0 26px;height:13px;border-radius:2px}',
         '.step .wad-stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #333;border-bottom:1px solid #ddd;margin-top:10px;padding:0}',
@@ -231,7 +231,22 @@ function padView(map) {
 // then keeps turning slowly while you read (chapter.drift degrees over chapter.driftMs). Readers who ask their
 // system for reduced motion get a jump and no drift (MapLibre turns flyTo into jumpTo for them).
 var WAD_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var wadActive = null;
+var wadActive = null, wadCreditsShown = false;
+// Map credits. OpenStreetMap's attribution guidelines (2021) ask for the credit to be shown when the map appears;
+// it may then collapse after five seconds, if an (i) button in a corner still opens it. The title photo hides the
+// map, so the credits open when the first map chapter starts, stay 6 s, then fold into the (i) button.
+function wadCredits(open) {
+    document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(function (e) {
+        e.classList.toggle('maplibregl-compact-show', open);
+        if (open) e.setAttribute('open', ''); else e.removeAttribute('open');
+    });
+    wadLegendRoom();
+}
+function wadLegendRoom() {
+    var a = document.querySelector('.maplibregl-ctrl-attrib'), legend = document.getElementById('legend');
+    if (!a || !legend) return;
+    legend.style.bottom = a.hasAttribute('open') ? (a.offsetHeight + 16) + 'px' : '';
+}
 // The turn starts gently (the first 15 % speeds up from rest), then runs at an even pace.
 function wadDriftEase(t) { var a = 0.15, k = 1 / (1 - a / 2); return t < a ? k * t * t / (2 * a) : k * (t - a / 2); }
 // How long a flight takes: 2.5 s for a small change (a turn, a tilt, a step in zoom), up to 4.5 s for a long one.
@@ -247,6 +262,7 @@ function wadDuration(map, o) {
 }
 function wadMove(map, chapter) {
     wadActive = chapter.id;
+    if (!wadCreditsShown && !chapter.photo) { wadCreditsShown = true; wadCredits(true); setTimeout(function () { wadCredits(false); }, 6000); }
     var o = chapter.location;
     if ((chapter.mapAnimation || 'flyTo') === 'flyTo' && !o.duration) o = Object.assign({}, o, { duration: wadDuration(map, o) });
     map[chapter.mapAnimation || 'flyTo'](o);
@@ -272,8 +288,10 @@ document.addEventListener('DOMContentLoaded', markPhotoPages);
 
 function addWaddenLayers(map) {
     markPhotoPages();
-    // Start with the map credits folded into the (i) button; MapLibre opens them on load.
-    document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(function (e) { e.classList.remove("maplibregl-compact-show"); e.removeAttribute("open"); });
+    wadCredits(false);
+    // While the credits line is open, the legend moves up above it, so the two never overlap.
+    var attrib = document.querySelector('.maplibregl-ctrl-attrib');
+    if (attrib && window.MutationObserver) new MutationObserver(wadLegendRoom).observe(attrib, { attributes: true, childList: true, subtree: true });
     padView(map);
 
     // Draw project layers under the basemap's place labels, so city names stay readable.
