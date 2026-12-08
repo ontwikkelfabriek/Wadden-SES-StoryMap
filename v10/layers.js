@@ -1191,4 +1191,6 @@ function wadNavInit() {
     var id = decodeURIComponent((location.hash || '').slice(1));
     if (id && ids.indexOf(id) > 0) { wadNavGo(id); window.addEventListener('load', function () { wadNavGo(id); }); }
 }
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wadNavInit); else wadNavInit();
+if (typeof document.readyState === 'string') {   // a real page (the Node checks load this file without one)
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wadNavInit); else wadNavInit();
+}
