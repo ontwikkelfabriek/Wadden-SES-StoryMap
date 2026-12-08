@@ -1431,7 +1431,7 @@ function wadActOutline(a, c, set, idx) {
     // Round 20: a card like a map click's: the areas with their size, the text box hidden on phones, the × flies back.
     var its = idx.map(function (i) { return set.items[i]; }), tot = its.reduce(function (t, d) { return t + d.area; }, 0), p0 = its[0].p;
     wadCardShow(map, wadCardHtml({ title: a.textContent, accent: wadSelColor(c.id), main: [wadFmt(tot), 'km²' + (its.length > 1 ? ' together' : '')],
-        html: '<div class="wad-fsub">' + wadEsc((p0.unit || 'Area') + (its.length > 1 ? 's' : '') + ' · ' + (WAD_COUNTRY[p0.country] || p0.country)) + '</div><div class="wad-ins">' +
+        html: '<div class="wad-fsub">' + wadEsc((p0.unit || 'Area').replace(/y$/, its.length > 1 ? 'ie' : 'y') + (its.length > 1 ? 's' : '') + ' · ' + (WAD_COUNTRY[p0.country] || p0.country)) + '</div><div class="wad-ins">' +
             its.map(function (d) { return '<div class="wad-in" style="border-left-color:' + wadSelColor(c.id) + '"><span>' + wadEsc(d.name) + '</span>' + wadFmt(d.area) + ' km²</div>'; }).join('') + '</div>' }), []);
     a.classList.add('on'); wadFocus = true; wadActSel = true;
     var gs = its.map(function (d) { return d.g; }), sc = wadSelColor(c.id);
@@ -1489,9 +1489,10 @@ function wadFindOff(map) {
     if (wadFindMk) { wadFindMk.remove(); wadFindMk = null; ['wad-sel-fill', 'wad-sel-halo', 'wad-sel-line'].forEach(function (id) { if (map.getLayer(id)) map.setPaintProperty(id, map.getLayer(id).type + '-opacity', 0); }); }
     wadTourAt = -1;
 }
-function wadFindShow(name, sub, pt, top, nav, tour) {
+function wadFindShow(name, sub, pt, top, nav, tour, again) {
     return wadWhere(pt).then(function (w) {
-        if (wadActive !== 'explore') return;
+        // Round 20: when the page moved away from Explore under the search (a keyboard that resized the page), go back to it first.
+        if (wadActive !== 'explore') { if (!again) { wadNavGo('explore'); setTimeout(function () { wadFindShow(name, sub, pt, top, nav, tour, true); }, 700); } return; }
         wadUnfocus(map); wadFindOff(map); wadTourAt = tour === undefined ? -1 : tour;
         // Round 20: one row per definition (its colour, and the area the place falls in, or "outside"), no plates above it.
         var u = w.units, ins = [['broad', 'Broad'], ['def', 'Default'], ['narrow', 'Narrow']].map(function (x) {
