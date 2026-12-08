@@ -341,15 +341,23 @@ function wadChapterPad(H, legendTop) {
     return { left: 10, right: 10, top: Math.round(H * 0.5), bottom: bottom };
 }
 // Keep the map content clear of the story panel: pad every chapter view on the side of the panel.
+function wadPadFit(p, map) {
+    var H = map.getContainer().clientHeight, W = map.getContainer().clientWidth, out = p;
+    [['top', 'bottom', H], ['left', 'right', W]].forEach(function (x) {
+        var a = out[x[0]] || 0, b = out[x[1]] || 0, room = Math.max(0, x[2] - 80);
+        if (a + b > room) { var k = room / (a + b); out = Object.assign({}, out); out[x[0]] = Math.round(a * k); out[x[1]] = Math.round(b * k); }
+    });
+    return out;
+}
 function padView(map) {
     var fly = map.flyTo.bind(map), jump = map.jumpTo.bind(map), inFly = false;
     function adjust(o) {
         var wide = window.innerWidth > 750;
         return Object.assign({}, o, {
             pitch: wide ? o.pitch : Math.min(o.pitch || 0, 50),   // a phone is tall: a lower tilt keeps the subject below the text box
-            padding: wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
+            padding: wadPadFit(wide ? { left: Math.round(window.innerWidth * 0.40), right: 30, top: 30, bottom: 30 }
                           // Feedback 2: on phones the text box covers the top and the legend the bottom (round 5: as high as it really is).
-                          : wadChapterPad(window.innerHeight, document.getElementById('legend') ? document.getElementById('legend').getBoundingClientRect().top : 0),
+                          : wadChapterPad(window.innerHeight, document.getElementById('legend') ? document.getElementById('legend').getBoundingClientRect().top : 0), map),
             zoom: (o.zoom || 6) - (wide ? 0 : 1.2)
         });
     }
@@ -357,6 +365,10 @@ function padView(map) {
     map.flyTo = function (o, e) { inFly = true; try { return fly(adjust(o), e); } finally { inFly = false; } };
     // flyTo itself calls jumpTo when the reader asks for reduced motion: don't adjust twice.
     map.jumpTo = function (o, e) { return jump(inFly ? o : adjust(o), e); };
+    // Round 20: a camera's padding never covers the whole map (MapLibre then draws nothing: a blank map with only a marker).
+    var ease = map.easeTo.bind(map);
+    map.easeTo = function (o, e) { if (o && o.padding) o = Object.assign({}, o, { padding: wadPadFit(o.padding, map) }); return ease(o, e); };
+    map.on('resize', function () { var p = map.getPadding(), q = wadPadFit(p, map); if (q !== p) map.setPadding(q); });
 }
 
 // Motion (Dec 2026, after US Solar and Strasbourg): every chapter flies slowly to a tilted, turned view,
@@ -927,7 +939,7 @@ function wadChOp(ch, id) {   // a layer's opacity in a chapter (config.js)
 // glide still running reveals nothing), the focus column gets its chapter-view data back, the other columns and the area fill
 // return (after `delay`: the fly-back's length), the picked block's copy and focus go, the ground selection fades out.
 function wadUnfocus(map, delay) {
-    wadFindOff(map);   // round 18: a found place or tour stop (its marker and outline) goes with any other selection
+    wadFindOff(map); wadActOff();   // round 20: a link's outline goes with its card   // round 18: a found place or tour stop (its marker and outline) goes with any other selection
     var s = wadSel; wadSel = null; wadReq++;
     if (!s) return;
     var ch = s.ch;
@@ -1407,22 +1419,28 @@ function wadAct(a) {
 var wadActSel = false;
 function wadActOff() {
     if (!wadActSel) return; wadActSel = false;
+    document.querySelectorAll('.wad-act.on').forEach(function (x) { x.classList.remove('on'); });
     ['wad-sel-fill', 'wad-sel-halo', 'wad-sel-line'].forEach(function (id) { if (map.getLayer(id)) map.setPaintProperty(id, map.getLayer(id).type + '-opacity', 0); });
 }
 function wadActOutline(a, c, set, idx) {
     var on = a.classList.contains('on');
     document.querySelectorAll('.wad-act.on').forEach(function (x) { x.classList.remove('on'); });
+    if (on || !idx.length) { if (wadCardArgs) wadCardClose(map, true); return; }
     if (wadCardArgs) wadCardClose(map, false);
     wadActOff();
-    if (on || !idx.length) { wadFocus = false; map.flyTo(Object.assign({}, c.location, { duration: 2500 })); return; }
+    // Round 20: a card like a map click's: the areas with their size, the text box hidden on phones, the × flies back.
+    var its = idx.map(function (i) { return set.items[i]; }), tot = its.reduce(function (t, d) { return t + d.area; }, 0), p0 = its[0].p;
+    wadCardShow(map, wadCardHtml({ title: a.textContent, accent: wadSelColor(c.id), main: [wadFmt(tot), 'km²' + (its.length > 1 ? ' together' : '')],
+        html: '<div class="wad-fsub">' + wadEsc((p0.unit || 'Area') + (its.length > 1 ? 's' : '') + ' · ' + (WAD_COUNTRY[p0.country] || p0.country)) + '</div><div class="wad-ins">' +
+            its.map(function (d) { return '<div class="wad-in" style="border-left-color:' + wadSelColor(c.id) + '"><span>' + wadEsc(d.name) + '</span>' + wadFmt(d.area) + ' km²</div>'; }).join('') + '</div>' }), []);
     a.classList.add('on'); wadFocus = true; wadActSel = true;
-    var gs = idx.map(function (i) { return set.items[i].g; }), sc = wadSelColor(c.id);
+    var gs = its.map(function (d) { return d.g; }), sc = wadSelColor(c.id);
     var multi = { type: 'MultiPolygon', coordinates: [].concat.apply([], gs.map(function (g) { return g.type === 'Polygon' ? [g.coordinates] : g.coordinates; })) };
     map.getSource('wad-sel').setData({ type: 'FeatureCollection', features: gs.map(function (g) { return { type: 'Feature', properties: {}, geometry: g }; }) });
     map.setPaintProperty('wad-sel-fill', 'fill-color', sc); map.setPaintProperty('wad-sel-line', 'line-color', sc);
     map.setPaintProperty('wad-sel-fill', 'fill-opacity', 0.35); map.setPaintProperty('wad-sel-halo', 'line-opacity', 0.9); map.setPaintProperty('wad-sel-line', 'line-opacity', 1);
     var W = window.innerWidth, H = window.innerHeight, wide = W > 750;
-    var pad = wide ? { left: Math.round(W * 0.4), right: 30, top: 30, bottom: 30 } : wadChapterPad(H, document.getElementById('legend') ? document.getElementById('legend').getBoundingClientRect().top : 0);
+    var pad = wide ? { left: Math.round(W * 0.4), right: 30, top: 30, bottom: document.getElementById('wad-card').offsetHeight + 36 } : wadSheetPad();
     var o = wadFitCam(multi, Object.assign({}, c.location, { zoom: 5 }), wide, W, H, pad);   // zoom 5: wadFitCam never goes below the given zoom (Harlingen is at 15.3)
     map.easeTo({ center: o.center, zoom: o.zoom, padding: o.padding, pitch: o.pitch, bearing: o.bearing, easing: WAD_SOFT, duration: WAD_REDUCED ? 0 : 2600 });
 }
@@ -1540,7 +1558,8 @@ function wadFindInit() {
         wadGeocode(q).then(function (r) { if (me !== seq) return; if (r.length) show(r, false); else list.innerHTML = '<li class="wad-find-wait">Nothing found near the Wadden Sea</li>'; },
             function () { if (me === seq) list.innerHTML = '<li class="wad-find-wait">The place search is not available right now</li>'; });
     };
-    var pick = function (r) { list.innerHTML = ''; inp.blur(); wadFindShow(r.name, r.sub, r.pt); };
+    // Round 20: the keyboard closes first (its resize would move the page under the card), then the place shows.
+    var pick = function (r) { list.innerHTML = ''; var kb = document.activeElement === inp; inp.blur(); setTimeout(function () { map.resize(); wadFindShow(r.name, r.sub, r.pt); }, kb && window.innerWidth <= 750 ? 400 : 0); };
     inp.addEventListener('input', function () { seq++; var q = inp.value.trim(); if (q.length < 2) { list.innerHTML = ''; return; } show(wadFindLocal(q), true); });
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); if (res.length && list.querySelector('[data-i]')) pick(res[0]); else geo(); } if (e.key === 'Escape') list.innerHTML = ''; });
     list.addEventListener('click', function (e) {
