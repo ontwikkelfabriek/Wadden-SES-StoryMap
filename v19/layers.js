@@ -1417,7 +1417,7 @@ function wadActOutline(a, c, set, idx) {
     map.setPaintProperty('wad-sel-fill', 'fill-opacity', 0.35); map.setPaintProperty('wad-sel-halo', 'line-opacity', 0.9); map.setPaintProperty('wad-sel-line', 'line-opacity', 1);
     var W = window.innerWidth, H = window.innerHeight, wide = W > 750;
     var pad = wide ? { left: Math.round(W * 0.4), right: 30, top: 30, bottom: 30 } : wadChapterPad(H, document.getElementById('legend') ? document.getElementById('legend').getBoundingClientRect().top : 0);
-    var o = wadFitCam(multi, c.location, wide, W, H, pad);
+    var o = wadFitCam(multi, Object.assign({}, c.location, { zoom: 5 }), wide, W, H, pad);   // zoom 5: wadFitCam never goes below the given zoom (Harlingen is at 15.3)
     map.easeTo({ center: o.center, zoom: o.zoom, padding: o.padding, pitch: o.pitch, bearing: o.bearing, easing: WAD_SOFT, duration: WAD_REDUCED ? 0 : 2600 });
 }
 function wadFlash(a, ch) {
