@@ -89,8 +89,10 @@ for (const H of [667, 844]) {
   // legend top: hidden or empty (0), folded (54 px high, 12 px up), open (24 %), folded and lifted by the open credits, taller than allowed, below the screen
   for (const [what, top, want] of [['hidden', 0, 10], ['folded', H - 12 - 54, 74], ['open 24 %', Math.round(H * 0.76) - 12, null], ['lifted', H - 70 - 54, 132],
     ['too tall', 40, Math.round(H * 0.4)], ['below the screen', H + 20, 10]]) {
-    const p = L.wadChapterPad(H, top), w = want ?? Math.round(H - top + 8);
-    check(p.top + p.bottom < H - 50 && p.bottom >= 10 && p.bottom === w && p.left === 10 && p.right === 10,
+    const p = L.wadChapterPad(H, top), w0 = want ?? Math.round(H - top + 8);
+    // v25+: the subject sits in the top half (bottom at least half the screen); the legend room stays in legendBottom.
+    const r25 = Number(dir.slice(1)) >= 25, w = r25 ? Math.max(w0, Math.round(H * 0.5)) : w0;
+    check(p.top + p.bottom < H - 50 && p.bottom >= 10 && p.bottom === w && (!r25 || p.legendBottom === w0) && p.left === 10 && p.right === 10,
       `H ${H}, legend ${what} (top ${top}): top ${p.top}, bottom ${p.bottom} (want ${w})`);
   }
 }

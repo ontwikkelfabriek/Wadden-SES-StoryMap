@@ -109,6 +109,8 @@ Round 23: on phones an open card has no Details/Less button (the details always 
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v23/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v23/dark.html (dark).
 Round 24: on phones the map's credits are hidden completely while a card is open (the user's choice, 8 Dec 2026), also not in the card.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v24/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v24/dark.html (dark).
+Round 25 (the review of 8 Dec 2026, part A): phones show each chapter's subject above its text and split long chapters into one card per paragraph; the legend fades under a card; the photo titles stay below the part bar; two-finger zoom works again; language tag, share preview and a map description; the quality image is WebP (336 KB instead of 1 MB) and loads after the first screen.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v25/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v25/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
