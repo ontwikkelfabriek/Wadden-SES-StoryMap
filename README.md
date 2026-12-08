@@ -66,6 +66,7 @@ Round 7: the part pages announce themselves ("Part 2 of 3" and the title arrive 
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/dark.html (dark).
 The v6 | v7 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/compare-dark.html (dark).
+Round 8: from the Harlingen close-up to the stacked plates the map now fades out and back in at the new view instead of a long flight that showed grey ground while the base map loaded; the narrow chapter's follow-up tags read "Narrow · At sea" and so on instead of repeating "Definition 3 of 3".https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/dark.html (dark).The v7 | v8 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/compare.html (light)and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
