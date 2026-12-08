@@ -113,5 +113,9 @@ aside until you go back to it.
 - Push; the six links give 200 with the right markers.
 - The user tries it on their phone.
 
+## Changed after the build (the user, 8 Dec 2026)
+- The phone card opens with its details by default, not as the strip. Folding it or opening it again is kept for every
+  next card: by swipe, ‹ ›, or a new tap. Changed in v5 itself, at the user's request.
+
 ## Not in round 5
 - Laptop changes; new data; changes to the story text.

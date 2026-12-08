@@ -81,7 +81,8 @@
             var card = d.getElementById('wad-card'), h = card.offsetHeight, pad = w.map.getPadding().bottom, sel = w.wadSel;
             var pt = sel ? w.map.project(sel.at) : { x: NaN, y: NaN }, freeBottom = H - h - 8;
             check(name + ': card height ≤ ' + maxH, h > 0 && h <= maxH, { className: card.className, height: h });
-            check(name + ': camera padding bottom = card + 18', pad === h + 18, { paddingBottom: pad, card: h });
+            // ±1 px: the card's height can round differently by a pixel between the glide's start and the measurement (dark page).
+            check(name + ': camera padding bottom = card + 18 (±1)', Math.abs(pad - (h + 18)) <= 1, { paddingBottom: pad, card: h });
             check(name + ': area point in the free part above the card', pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= freeBottom,
                 { x: Math.round(pt.x), y: Math.round(pt.y), freeBottom: freeBottom });
         }
@@ -109,7 +110,7 @@
             padCase('explore (folded legend before)');
             check('explore: legend unfolded', !legend().folded, legend());
 
-            // 2. The card: back to municipalities, tap an area, then scroll 100 px, then tap again and open the strip.
+            // 2. The card: tap an area (opens with details), next keeps it open, fold, previous keeps the strip, scroll closes, a new tap remembers the strip.
             await goTo('narrow');
             check('narrow: legend folded again after explore', legend().folded, legend());
             padCase('narrow');
@@ -117,8 +118,22 @@
             var st = storyState();
             check('focus: text box faded out and hidden', st.focus && st.boxOpacity === '0' && st.boxVisibility === 'hidden', st);
             check('focus: legend hidden', st.legend === 'none', st);
+            var fold = function () { return d.querySelector('#wad-card button.wad-fold'); };
+            function isOpen() { return d.getElementById('wad-card').classList.contains('wad-open') && fold().getAttribute('aria-expanded') === 'true'; }
+            check('first card opens with its details (default open)', isOpen(), { className: d.getElementById('wad-card').className });
+            cardState('open card', Math.floor(0.45 * H));
+            var more = d.querySelector('#wad-card .wad-more'), mcs = more && getComputedStyle(more);
+            note('open card: details part', more && { overflowY: mcs.overflowY, touchAction: mcs.touchAction, overscroll: mcs.overscrollBehaviorY, scrollHeight: more.scrollHeight, clientHeight: more.clientHeight });
+            var p = moveEnd(300, 5000); w.wadStep(w.map, 1); await p; await sleep(400);
+            check('next along the coast: still open', isOpen(), { className: d.getElementById('wad-card').className });
+            cardState('open after next', Math.floor(0.45 * H));
+            p = moveEnd(300, 5000); fold().click(); var eased = await p; await sleep(300);
+            check('tap on the top row: folded to the strip, aria-expanded false, camera re-eased', !d.getElementById('wad-card').classList.contains('wad-open') && fold().getAttribute('aria-expanded') === 'false' && eased, { eased: eased });
             cardState('strip', 110);
-            var p = moveEnd(1500, 15000);
+            p = moveEnd(300, 5000); w.wadStep(w.map, -1); await p; await sleep(400);
+            check('previous along the coast: still the strip', !d.getElementById('wad-card').classList.contains('wad-open'), { className: d.getElementById('wad-card').className });
+            cardState('strip after previous', 110);
+            p = moveEnd(1500, 15000);
             w.scrollBy(0, 100);
             var back = await p; await sleep(400);
             st = storyState();
@@ -126,14 +141,12 @@
             check('scroll 100 px: text box and legend back', st.boxOpacity === '1' && st.boxVisibility === 'visible' && st.legend !== 'none', st);
             padCase('narrow after the fly-back');
             if (!(await openCard())) return;
+            check('a new tap remembers the strip', !d.getElementById('wad-card').classList.contains('wad-open'), { className: d.getElementById('wad-card').className });
             cardState('strip again', 110);
-            var fold = d.querySelector('#wad-card button.wad-fold');
-            p = moveEnd(300, 5000); fold.click(); var eased = await p; await sleep(300);
-            check('tap on the strip: card open, aria-expanded true, camera re-eased', d.getElementById('wad-card').classList.contains('wad-open') && fold.getAttribute('aria-expanded') === 'true' && eased, { eased: eased });
-            cardState('open card', Math.floor(0.45 * H));
-            var more = d.querySelector('#wad-card .wad-more'), mcs = more && getComputedStyle(more);
-            note('open card: details part', more && { overflowY: mcs.overflowY, touchAction: mcs.touchAction, overscroll: mcs.overscrollBehaviorY, scrollHeight: more.scrollHeight, clientHeight: more.clientHeight });
-            p = moveEnd(300, 5000); fold.click(); await p; await sleep(300);
+            p = moveEnd(300, 5000); fold().click(); await p; await sleep(300);
+            check('tap on the strip: open again', isOpen(), {});
+            cardState('opened again', Math.floor(0.45 * H));
+            p = moveEnd(300, 5000); fold().click(); await p; await sleep(300);
             cardState('folded back', 110);
             d.querySelector('#wad-card [data-wad="x"]').click(); await sleep(600);
             st = storyState();

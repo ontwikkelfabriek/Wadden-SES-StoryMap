@@ -54,7 +54,7 @@ Round 4, one info card, a column on every area, swipe along the coast (`docs/rou
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/dark.html (dark).
 The v3 | v4 slider (drag the handle; both sides scroll together): https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare-dark.html (dark). It runs two maps at once, so it may be slow on older phones.
-Round 5, room for the map on phones: a tapped area turns the card into a strip and the story steps aside; a folded legend (`docs/round5-plan.md`, v2, v3 and v4 frozen):
+Round 5, room for the map on phones: a tapped area opens a card at the bottom (open by default; fold it to a strip, and the next card keeps that choice) and the story steps aside; a folded legend (`docs/round5-plan.md`, v2, v3 and v4 frozen):
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/dark.html (dark).
 The v4 | v5 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/compare-dark.html (dark).

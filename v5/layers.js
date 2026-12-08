@@ -88,8 +88,9 @@ var CHAPTER_LEGENDS = {
 var WAD_BADGES = { broad: ['Broad · 65,304 km²', C.broad], def: ['Default · 47,667 km²', C.def], narrow: ['Narrow · 23,614 km²', C.narrow], all: ['All three', '#9aa2a8'] };
 var wadBadge = null, wadLegendKeys = [];
 // Round 5 (§2): on phones the legend is folded to its first line and a row of swatches until that line is tapped; the state
-// lives here, since setLegend rewrites the legend on every chapter. (§1) wadCardOpen: the phone card opened from its strip.
-var wadLegendOpen = false, wadCardOpen = false, wadGlide = null, wadFocusY = 0;
+// lives here, since setLegend rewrites the legend on every chapter. (§1) wadCardOpen: the phone card shows its details
+// (open by default, the user, 8 Dec 2026); folding it to the strip or opening it again is kept for every next card, by swipe, ‹ › or tap.
+var wadLegendOpen = false, wadCardOpen = true, wadGlide = null, wadFocusY = 0;
 // Round 3 (clicks): a click glided the camera (wadFocus), the one popup, which explore toggles the card describes, the
 // hovered block, the map's +/− buttons, the explore toggles. Round 4: the figures per data file (null: loading, false:
 // failed), the area in focus ({set, i, ch, at, h}) and the last card shown (kept across a resize).
@@ -884,17 +885,17 @@ function wadClicks(map) {
         var ids = wadLayersNow(), hits = ids.length ? map.queryRenderedFeatures(e.point, { layers: ids }) : [];
         // Hits come in style and depth order, not in the order asked: a column standing over a neighbouring area wins over that area.
         var f = hits.filter(function (h) { return /^wad-colf?-/.test(h.layer.id); })[0] || hits.filter(function (h) { return h.source === 'units_narrow_pop'; })[0];
-        if (f) { wadCardOpen = false; return wadOpen(map, f.id, e.lngLat, f.properties.name); }   // round 5: a new tap opens as the strip
+        if (f) return wadOpen(map, f.id, e.lngLat, f.properties.name);   // opens open or folded, as the reader last left it
         if (wadActive === 'explore') {   // open ground: every definition the spot lies in
             var on = ['broad', 'def', 'narrow'].filter(function (k) { return wadToggles[k]; });
             var inside = on.filter(function (k) { return hits.some(function (h) { return h.layer.id === WAD_EXPLORE[k][2]; }); });
             if (!on.length) return;
-            wadUnfocus(map); wadCardOpen = false;
+            wadUnfocus(map);
             wadCardShow(map, wadCardHtml({ title: inside.length ? 'This spot lies in' : 'Outside the definitions shown', html: inside.map(wadPlate).join(''), accent: '#9aa2a8' }),
                 e.lngLat, inside.length ? inside : on);
-        } else if (wadActive === 'compare') { if (hits[0]) { wadCardOpen = false; wadPlateCard(map, WAD_PLATE[hits[0].layer.id]); } }
+        } else if (wadActive === 'compare') { if (hits[0]) { wadPlateCard(map, WAD_PLATE[hits[0].layer.id]); } }
         else if (hits[0]) {   // broad and default regions, found by name (all unique; the files have no ids)
-            wadCardOpen = false; var s = wadSets[WAD_SET[wadActive]];
+            var s = wadSets[WAD_SET[wadActive]];
             wadOpen(map, s ? s.byName[hits[0].properties.name] : -1, e.lngLat, hits[0].properties.name);
         }
     });
