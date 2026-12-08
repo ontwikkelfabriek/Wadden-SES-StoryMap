@@ -120,7 +120,8 @@ for (const [page, left, right] of [['compare.html', `../${prev}/index.html`, 'in
 console.log(`\n${dir} pages load their own scripts (behind <base href="../">)`);
 for (const page of ['index.html', 'dark.html']) {
   const h = readFileSync(`${dir}/${page}`, 'utf8'), srcs = [...h.matchAll(/<script src="(\.\/v\d+\/[^"]+)"/g)].map(m => m[1]);
-  check(JSON.stringify(srcs) === JSON.stringify([`./${dir}/config.js`, `./${dir}/layers.js`]), `${page}: ${srcs.join(', ')}`);
+  const want = (+dir.slice(1) >= 27 ? [`./${dir}/i18n.js`] : []).concat([`./${dir}/config.js`, `./${dir}/layers.js`]);   // v27: the language loader first
+  check(JSON.stringify(srcs) === JSON.stringify(want), `${page}: ${srcs.join(', ')}`);
 }
 
 console.log(fails ? `\n${fails} check(s) failed` : '\nAll checks passed');

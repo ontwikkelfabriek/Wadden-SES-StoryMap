@@ -114,6 +114,9 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v25/ (light) and https://
 Round 26 (the review of 8 Dec 2026, parts B and C): OpenFreeMap as the base map (no key; its credit folds into the (i) after 5 s), tidal flats and 3D buildings from its tiles; a source line under each chapter; an open "Sources and data" section with links, downloads (GeoJSON, CSV), further reading and how to cite; a shareable address for a found place (?place=Den%20Helder); a sortable table of all areas.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v26/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v26/dark.html (dark).
 
+**Round 27, the story in four languages.** English, Nederlands, Deutsch and Dansk: a row of links on the title page and a small EN/NL/DE/DA switch in the part bar; `?lang=nl` (or de, da) opens a language directly, and the choice is remembered. The chapter texts, the glossary, the tour and the interface (legend, cards, search, table) are translated; numbers follow the language (65.304 in Dutch, German and Danish), and the place search answers in the chosen language. The translations are drafts by Claude and want a native reader before they go out.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/dark.html (dark).
+
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
