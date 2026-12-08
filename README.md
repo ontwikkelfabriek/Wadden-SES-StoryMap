@@ -70,6 +70,10 @@ Round 8: from the Harlingen close-up to the stacked plates the map now fades out
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/dark.html (dark).
 The v7 | v8 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v8/compare-dark.html (dark).
+Round 9: every chapter change of more than 4 zoom levels is now the same quick fade cut, also when scrolling back up (the plates back to Harlingen, Harlingen back to the people blocks); only the dive forward into a close-up stays a flight.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/dark.html (dark).
+The v8 | v9 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
