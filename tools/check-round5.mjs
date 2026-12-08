@@ -9,11 +9,12 @@
 //  - the phone chapter padding (wadChapterPad) keeps top + bottom inside the screen for a hidden, folded, open or lifted legend;
 //  - each column chapter names exactly its own column and focus layer at opacity 1 (config.js), the compare pages (v4 | v5) and
 //    the v5 pages' own scripts.
-// Usage: node tools/check-round5.mjs [folder=v5]   (Node 18+). Exit code 1 on a failure.
+// Usage: node tools/check-round5.mjs [folder=v5]   (also v6, round 6: the same checks, slider v5 | v6)
+//   (Node 18+). Exit code 1 on a failure.
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const dir = process.argv[2] || 'v5';
+const dir = process.argv[2] || 'v5', prev = 'v' + (Number(dir.slice(1)) - 1);   // v6: the slider is v5 | v6
 const src = readFileSync(`${dir}/layers.js`, 'utf8');
 let fails = 0;
 const check = (ok, msg) => { if (!ok) fails++; console.log((ok ? 'ok   ' : 'FAIL ') + msg); };
@@ -105,7 +106,7 @@ for (const c of ctx.config.chapters) {
 check(ctx.config.chapters.filter(c => !COLS[c.id]).every(c => !c.onChapterEnter.some(l => /^wad-colf?-/.test(l.layer) && l.opacity > 0)), 'no other chapter shows a column layer');
 
 console.log('\nCompare pages');
-for (const [page, left, right] of [['compare.html', '../v4/index.html', 'index.html'], ['compare-dark.html', '../v4/dark.html', 'dark.html']]) {
+for (const [page, left, right] of [['compare.html', `../${prev}/index.html`, 'index.html'], ['compare-dark.html', `../${prev}/dark.html`, 'dark.html']]) {
   const h = readFileSync(`${dir}/${page}`, 'utf8'), frames = [...h.matchAll(/<iframe[^>]* src="([^"]+)"/g)].map(m => m[1]);
   check(JSON.stringify(frames) === JSON.stringify([left, right]), `${page}: frames fixed to ${frames.join(' | ')}`);
   check(!/location\.(search|hash)|URLSearchParams/.test(h), `${page}: no URL from outside becomes a frame`);

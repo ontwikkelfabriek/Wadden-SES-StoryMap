@@ -1,0 +1,274 @@
+// Where does the Wadden Sea end? – Wadden Sea SES Portal
+// Story configuration for the MapLibre storytelling template (opengeos/maplibre-gl-storymaps).
+// Layers are defined in layers.js; each chapter lists the layers it shows (layers: [[id, opacity], ...]).
+
+// Every project layer from layers.js. Each chapter sets all of them on entry (its own layers on, the rest off),
+// so a layer shared by two chapters in a row never blinks out when the previous chapter exits.
+var WADDEN_DARK = (typeof WADDEN_THEME !== 'undefined' && WADDEN_THEME === 'dark');
+var ALL_LAYERS = ['eq-raster', 'nm24-fill', 'nm12-fill', 'baptist-fill', 'wsr-fill', 'units-broader-fill', 'units-default-fill', 'units-narrow-fill',
+    'coast10-fill', 'units-narrow-line', 'units-default-line', 'units-broader-line', 'nm24-line', 'nm12-line', 'baptist-line',
+    'coast10-line', 'wsr-line', 'ses-broader', 'ses-default', 'ses-narrow', 'nlfoto', 'nlfoto-water', 'nlfoto-wad-flats', 'bld', 'slab-broad', 'slab-def', 'slab-nar',
+    'flats-hi', 'people-3d',   // round 2: the tidal flats highlight and the people blocks
+    'ses-broad-fill', 'ses-def-fill', 'ses-nar-fill',   // round 3: invisible fills, so a click in the explore chapter can ask which definitions a spot lies in
+    // Round 4: a column on every area, one layer per chapter (sized at its own view), and the column in focus (layers.js)
+    'wad-col-broad', 'wad-colf-broad', 'wad-col-broad-nh', 'wad-colf-broad-nh', 'wad-col-default', 'wad-colf-default', 'wad-col-narrow', 'wad-colf-narrow'];
+// Photos from Wikimedia Commons (free licences; credits on each page and in the footer).
+// Feedback 10: compressed copies (1600 px) in data/photos, so a visit doesn't load them from Wikimedia; `file` is the Commons page.
+var CC_BY_SA = { '3.0': 'https://creativecommons.org/licenses/by-sa/3.0/', '4.0': 'https://creativecommons.org/licenses/by-sa/4.0/' };
+var PHOTOS = {
+    hero: { src: './data/photos/hero.jpg', file: '13-09-29-nordfriesisches-wattenmeer-RalfR-15.jpg', licence: '3.0', title: 'Neuwerk in the German Wadden Sea (title page)', author: 'Ralf Roletschek', credit: 'Neuwerk in the German Wadden Sea. Photo: Ralf Roletschek, CC BY-SA 3.0, Wikimedia Commons' },
+    landscape: { src: './data/photos/landscape.jpg', file: 'Uniek_door_eb_en_vloed_steeds_wisselend_kweldergebied._Locatie,_Noarderleech_Provincie_Friesland_26.jpg', licence: '4.0', title: 'Salt marsh at Noarderleech, Fryslân (part 1)', author: 'Dominicus Johannes Bergsma', credit: 'Salt marsh at Noarderleech, Fryslân. Photo: Dominicus Johannes Bergsma, CC BY-SA 4.0, Wikimedia Commons' },
+    lines: { src: './data/photos/lines.jpg', file: 'Dornumersiel_aerial-2.jpg', licence: '3.0', title: 'Dornumersiel, East Frisia (part 2)', author: 'El Grafo, retouched by Saibo', credit: 'Dornumersiel, East Frisia: dike, harbour and polders. Photo: El Grafo, retouched by Saibo, CC BY-SA 3.0, Wikimedia Commons' },
+    people: { src: './data/photos/people.jpg', file: 'Harlingen._Zicht_op_de_Noorderhaven._12-07-2021._(actm.)_01.jpg', licence: '4.0', title: 'The Noorderhaven in Harlingen (part 3)', author: 'Agnes Monkelbaan', credit: 'The Noorderhaven in Harlingen. Photo: Agnes Monkelbaan, CC BY-SA 4.0, Wikimedia Commons' }
+};
+// A full-screen photo page between the parts (Michael 4): a big title over a photo, no map layers.
+function photoPage(o) {
+    var p = PHOTOS[o.photo];
+    return {
+        id: o.id, alignment: 'full', hidden: false, title: '', image: '', photo: true,
+        description: '<div class="wad-photo" style="background-image:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.62)),url(\'' + p.src + '\')">' +
+            '<div class="wad-photo-text"><span class="wad-part">' + o.part + '</span><h2>' + o.title + '</h2><p>' + o.lead + '</p></div>' +
+            '<span class="wad-credit">' + p.credit + '</span></div>',
+        // The map above and below a photo stays in view on a phone, so it glides to the next view instead of jumping
+        // (a jump showed as a sudden turn while scrolling, 7 Dec).
+        location: Object.assign({}, o.location, { bearing: (o.location.bearing || 0) - 25, zoom: o.location.zoom - 0.35,
+            duration: 6000, curve: 1.5, easing: WAD_SOFT }),
+        mapAnimation: 'flyTo', rotateAnimation: false, callback: 'legend_none',
+        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: 0, duration: 1800 }; }), onChapterExit: []
+    };
+}
+// A soft start and a soft end (sine), gentler than MapLibre's default curve.
+function WAD_SOFT(t) { return 0.5 - Math.cos(Math.PI * t) / 2; }
+function chapter(o) {
+    var on = {}; o.layers.forEach(function (l) {
+        // Feedback 14: in the dark version the cream land units glare; cap their fill at 0.55.
+        on[l[0]] = (WADDEN_DARK && /^units-.*-fill$/.test(l[0])) ? Math.min(l[1], 0.55) : l[1];
+    });
+    // Feedback 6: the chapter label sits above the title, in an accent colour.
+    var accent = (WADDEN_DARK && o.tagColor === '#0072B2') ? '#56B4E9' : o.tagColor;   // the default blue is too dark on the dark map
+    var tag = '<span class="wad-tag"' + (accent ? ' style="color:' + accent + '"' : '') + '>' + o.tag + '</span>';
+    if (accent) o.html = o.html.replace('<div class="wad-stats">', '<div class="wad-stats" style="--accent:' + accent + '">');
+    return {
+        id: o.id, alignment: 'left', hidden: false, title: '', image: '', description: tag + '<h3>' + o.title + '</h3>' + o.html,
+        // Motion (Dec 2026): a soft start and end; wadMove (layers.js) sets the length from how far the map moves,
+        // 2.5 s for a small change up to 4.5 s for a long flight.
+        location: Object.assign({ curve: 1.5, easing: WAD_SOFT }, o.location), mapAnimation: 'flyTo', rotateAnimation: false,
+        drift: o.drift === undefined ? 12 : o.drift, driftMs: o.driftMs || 30000,
+        badge: o.badge, marquee: o.marquee,   // round 2: the definition badge (layers.js) and a longer scroll for the big views
+        callback: 'legend_' + o.legend,
+        onChapterEnter: ALL_LAYERS.map(function (id) { return { layer: id, opacity: on[id] || 0, duration: 1200 }; }),
+        onChapterExit: []
+    };
+}
+// The credits at the end: groups of [content, attribution] rows.
+function credits(groups) {
+    // Folded by default, so the end of the story stays quiet; one click opens the list.
+    return '<details class="wad-credits"><summary class="wad-credits-h">Credits and sources</summary>' + groups.map(function (g) {
+        return '<span class="wad-credits-g">' + g[0] + '</span>' + g[1].map(function (r) {
+            return '<span class="wad-credits-r"><span class="wad-credits-c">' + r[0] + '</span><span class="wad-credits-a">' + r[1] + '</span></span>';
+        }).join('');
+    }).join('') + '</details>';
+}
+// Every view is tilted and turned (Dec 2026): flat, north-up maps made the story feel like a slide show.
+var OVERVIEW = { center: [7.1, 53.72], zoom: 6.35, pitch: 45, bearing: -12 };
+var CAM = {
+    height: { center: [7.2, 53.72], zoom: 6.65, pitch: 52, bearing: 12 },
+    quality: { center: [7.2, 53.8], zoom: 6.55, pitch: 38, bearing: -6 },
+    units: { center: [6.4, 53.18], zoom: 7.95, pitch: 56, bearing: -22 },
+    sea: { center: [7.0, 53.95], zoom: 6.45, pitch: 50, bearing: 18 },
+    broad: { center: [7.1, 53.6], zoom: 6.3, pitch: 46, bearing: -14 },
+    broadNh: { center: [5.1, 52.72], zoom: 8.05, pitch: 58, bearing: 28 },
+    def: { center: [7.1, 53.75], zoom: 6.5, pitch: 48, bearing: -8 },
+    narrow: { center: [7.0, 53.38], zoom: 7.85, pitch: 58, bearing: 32 },
+    flats: { center: [5.56, 53.36], zoom: 10, pitch: 65, bearing: 12 },
+    people: { center: [8.4, 53.66], zoom: 7.15, pitch: 55, bearing: 6 },
+    harlingen: { center: [5.4155, 53.1745], zoom: 15.3, pitch: 62, bearing: -35, duration: 7000 },
+    compare: { center: [7.2, 53.2], zoom: 6.6, pitch: 58, bearing: -25, duration: 6000 },
+    explore: { center: [7.1, 53.62], zoom: 6.4, pitch: 40, bearing: 0 }   // round 3: the whole coast, north up, a light tilt so the blocks keep their height
+};
+var config = {
+    style: WADDEN_DARK ? 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json'
+                       : 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    showMarkers: false,
+    markerColor: '#0072B2',
+    inset: false,   // set to true for a small overview map (top-right); it covers part of the title
+    insetStyle: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json',
+    insetPosition: 'top-right',
+    insetZoom: 3,
+    insetOptions: { markerColor: '#D55E00' },
+    theme: WADDEN_DARK ? 'dark' : 'light',
+    heroImage: PHOTOS.hero.src,
+    heroCredit: PHOTOS.hero.credit,
+    use3dTerrain: false,
+    auto: false,
+    title: 'Where does the Wadden Sea end?',
+    subtitle: 'Three ways to draw the boundary of the Wadden Sea as a social-ecological system',
+    byline: 'Monzer H. Sarker and Frans J. Sijtsma\nFaculty of Spatial Sciences, University of Groningen, The Netherlands\nWadden Sea SES Portal · November 2026 · Draft',
+    // A credits section like ArcGIS StoryMaps' credits block: content on the left, attribution on the right (stacked on phones).
+    footer: credits([
+        ['Data', [
+            ['Administrative units', 'GISCO / Eurostat (LAU 2024, NUTS) and Statistics Netherlands (CBS); © EuroGeographics for the administrative boundaries'],
+            ['Population', 'Eurostat/GISCO, LAU 2024, accessed 7 Dec 2026'],
+            ['Coastal municipalities', 'After the <a href="https://ec.europa.eu/eurostat/statistics-explained/index.php?title=Territorial_typologies_manual_-_coastal_areas" target="_blank">Eurostat coastal typology</a>'],
+            ['Maritime zones', 'Marine Regions'],
+            ['Wadden Sea area', 'Baptist et al. (2019), Mendeley Data'],
+            ['Wadden Sea Region by height', 'Project data'],
+            ['Ecological quality', 'GLOBIO (MSA, land); Water Framework Directive (WISE, EEA; coastal and transitional water); OSPAR (sea)'],
+            ['Areas', 'Measured in ETRS89 / UTM zone 32N']
+        ]],
+        ['Photos', [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
+            return ['<a href="https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.file) + '" target="_blank">' + p.title + '</a>',
+                p.author + ', <a href="' + CC_BY_SA[p.licence] + '" target="_blank">CC BY-SA ' + p.licence + '</a>, Wikimedia Commons'];
+        })],
+        ['Map', [
+            ['Base map', '© OpenStreetMap contributors © CARTO'],
+            ['Aerial photo (Harlingen)', '<a href="https://www.beeldmateriaal.nl/" target="_blank">Beeldmateriaal Nederland</a> via PDOK, CC BY 4.0'],
+            ['Story template', '<a href="https://github.com/opengeos/maplibre-gl-storymaps" target="_blank">MapLibre storytelling template</a> (opengeos, MIT)']
+        ]]
+    ]),
+    chapters: [
+        chapter({
+            id: 'why', legend: 'why', location: OVERVIEW,
+            layers: [['wsr-fill', 0.3], ['wsr-line', 0.8]],
+            title: 'A sea shaped by people',
+            tag: '1 · The question',
+            html: 'The Wadden Sea is more than tidal flats and salt marshes. Farmers, fishers, ports, tourism and nature management on the islands and the mainland all depend on it and change it. Together they form a social-ecological system (SES): nature and people that shape each other.<br><br>' +
+                'To study that system, we need a line on the map. Nature does not stop at a municipal border, but statistics on people, jobs and land use are collected for administrative areas. The SES portal therefore uses three definitions, from broad to narrow, each built from official administrative units.'
+        }),
+        photoPage({ id: 'part-landscape', photo: 'landscape', part: 'Part 1', title: 'A landscape made by the sea',
+            lead: 'Tidal flats, salt marshes and low polders: where the sea has shaped the land for thousands of years.',
+            location: CAM.height }),
+        chapter({
+            id: 'height', legend: 'height', location: CAM.height,
+            layers: [['wsr-fill', 0.4], ['wsr-line', 1]],
+            title: 'The Wadden Sea Region by height',
+            tag: '2 · The reference',
+            html: 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
+                'This is the <b>physical-geographical core</b> of the Wadden Sea: on land it takes in the low-lying areas where the sea or the coast used to be, shaped by the sea over a long history. The line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
+        }),
+        chapter({
+            id: 'quality', legend: 'quality', location: CAM.quality, drift: 8,
+            layers: [['eq-raster', 0.95], ['wsr-line', 1]],
+            title: 'Ecological quality of the region',
+            tag: '2 · The reference',
+            html: 'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
+                '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
+                '<tr><td>Land</td><td>GLOBIO mean species abundance (MSA)</td><td>0.27</td></tr>' +
+                '<tr><td>Water</td><td>WFD ecological status</td><td>0.69</td></tr>' +
+                '<tr><td>Sea</td><td>OSPAR assessments</td><td>0.56</td></tr></table>' +
+                'Quality is low on the farmland of the mainland and high on the islands, the salt marshes and in the Wadden Sea itself. This map is one of the three ingredients of the Nature Points of the region.'
+        }),
+        photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2', title: 'Lines on land and at sea',
+            lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea on a map.',
+            location: CAM.units }),
+        chapter({
+            id: 'units', legend: 'units', location: CAM.units, drift: 16,
+            layers: [['units-default-fill', 0.55], ['units-default-line', 1], ['units-narrow-line', 0.8], ['wsr-line', 0.6]],
+            title: 'Administrative units on land',
+            tag: '3 · Building blocks',
+            html: 'To link the boundary to statistics, the land part is built from the units of the European statistical system (Eurostat). Each country uses its own names:' +
+                '<table><tr><th>Level</th><th>Netherlands</th><th>Germany</th><th>Denmark</th></tr>' +
+                '<tr><td>LAU</td><td>Municipalities (Gemeenten)</td><td>Municipalities (Gemeinden)</td><td>Municipalities (Kommuner)</td></tr>' +
+                '<tr><td>NUTS 3</td><td>COROP regions</td><td>Kreise</td><td>Landsdele</td></tr>' +
+                '<tr><td>NUTS 2</td><td>Provinces</td><td>Regierungsbezirke</td><td>Regioner</td></tr></table>' +
+                'The map shows the larger units of the default definition (thick lines) and the municipalities inside them (thin lines). In all three definitions, Denmark is represented by the same four municipalities: Tønder, Esbjerg, Fanø and Varde.'
+        }),
+        chapter({
+            id: 'sea', legend: 'sea', location: CAM.sea,
+            layers: [['nm24-fill', 0.18], ['nm12-fill', 0.2], ['nm24-line', 1], ['nm12-line', 1]],
+            title: 'Maritime zones at sea',
+            tag: '4 · Building blocks',
+            html: 'At sea there are no municipalities, so the definitions use maritime zones from Marine Regions instead: the territorial sea up to <b>12 nautical miles</b> (22 km) from the coast, and the contiguous zone up to <b>24 nautical miles</b> (44 km).<br><br>' +
+                'The narrow definition uses a third, ecological line at sea: the Wadden Sea itself, which comes later in the story.'
+        }),
+        photoPage({ id: 'part-people', photo: 'people', part: 'Part 3', title: 'Three ways to draw the line',
+            lead: 'From the regional economy to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
+            location: CAM.broad }),
+        chapter({
+            id: 'broad', legend: 'broad', location: CAM.broad, badge: 'broad',
+            layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1], ['wad-col-broad', 1], ['wad-colf-broad', 1]],
+            title: 'Broad: the regional scale',
+            tag: 'Definition 1 of 3', tagColor: '#CC79A7',
+            html: '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
+                'The broad definition takes in the regional economies around the Wadden Sea, including Groningen, Bremen, Hamburg and, through the province of Noord-Holland, Amsterdam.' +
+                '<div class="wad-stats"><div><b>65,304</b>km² in total</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² sea</div></div>'
+        }),
+        chapter({
+            // Feedback 7: a close-up, so the map moves within a definition.
+            id: 'broad-nh', legend: 'broad', location: CAM.broadNh, drift: 20, badge: 'broad',
+            layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1], ['wad-col-broad-nh', 1], ['wad-colf-broad-nh', 1]],
+            tag: 'Definition 1 of 3 · Close-up', tagColor: '#CC79A7',
+            title: 'Down to Amsterdam',
+            html: 'Because the broad definition takes whole provinces, it reaches far beyond the coast: all of Noord-Holland and Flevoland are in, down to Amsterdam.'
+        }),
+        chapter({
+            id: 'default', legend: 'default', location: CAM.def, badge: 'def',
+            layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1], ['ses-broader', 0.35], ['wad-col-default', 1], ['wad-colf-default', 1]],
+            title: 'Default: one statistical level',
+            tag: 'Definition 2 of 3', tagColor: '#0072B2',
+            html: '<b>Land:</b> 6 Dutch COROP regions (Kop van Noord-Holland, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), the same 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 12 nautical miles.<br><br>' +
+                'COROP regions and Kreise are both NUTS 3 regions, so the Dutch and German parts are built at the same statistical level.' +
+                '<div class="wad-stats"><div><b>47,667</b>km² in total</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² sea</div></div>'
+        }),
+        chapter({
+            id: 'narrow', legend: 'narrow', location: CAM.narrow, drift: 18, badge: 'narrow',   // Feedback 7: closer, where Dutch and German municipalities meet
+            layers: [['units-narrow-fill', 0.85], ['units-narrow-line', 0.9], ['baptist-fill', 0.35], ['baptist-line', 0.9], ['coast10-fill', 0.18], ['coast10-line', 0.8], ['ses-narrow', 1], ['ses-default', 0.35], ['wad-col-narrow', 1], ['wad-colf-narrow', 1]],
+            title: 'Narrow: the coastal communities',
+            tag: 'Definition 3 of 3', tagColor: '#D55E00',
+            html: '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> the Wadden Sea itself, as mapped by Baptist et al. (2019).<br><br>' +
+                'The narrow definition covers the communities in direct contact with the Wadden Sea.' +
+                '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
+        }),
+        chapter({
+            // Round 2 (point 10): down to the tidal flats, the narrow definition's sea.
+            id: 'flats', legend: 'flats', location: CAM.flats, drift: 10, driftMs: 40000, badge: 'narrow', marquee: true,
+            layers: [['flats-hi', 0.9], ['baptist-fill', 0.12], ['baptist-line', 1]],
+            tag: 'Definition 3 of 3 · At sea', tagColor: '#D55E00',
+            title: 'The Wadden Sea itself',
+            html: 'At sea the narrow definition takes neither 12 nor 24 nautical miles, only the Wadden Sea itself (<b>7,902 km²</b>): the tidal flats, gullies and salt marshes between the islands and the mainland, here between Terschelling and Ameland.<br><br>' +
+                'At low tide most of the flats fall dry. Worms, shellfish, fish, birds and seals all depend on them: they are the ecological core of the whole system.'
+        }),
+        chapter({
+            // Round 2 (point 12): the narrow municipalities raised by how many people live there (tools/join-pop.mjs).
+            id: 'people', legend: 'people', location: CAM.people, drift: 14, driftMs: 40000, badge: 'narrow', marquee: true,
+            layers: [['people-3d', 0.92]],
+            tag: 'Definition 3 of 3 · People', tagColor: '#D55E00',
+            title: 'Where the people live',
+            html: 'Each municipality rises by how many people live there per km². The densest is Hamburg, with 2,572, and the Elbe towns of Elmshorn and Pinneberg have over 2,000. Most coastal municipalities are rural; the emptiest is Büttel on the Elbe, 29 people at 3 per km². On Memmert and Lütje Hörn nobody lives.<br><br>' +
+                'The blocks stop at 500 per km², so the coast still shows next to Hamburg, which alone holds nearly half of the people.' +
+                '<div class="wad-stats"><div><b>4.1</b>million people</div><div><b>1.9</b>million in Hamburg</div><div><b>2.2</b>million in the other 328</div></div>'
+        }),
+        chapter({
+            // Motion and 3D (Dec 2026): one landing, like US Solar's marquee chapters. A dive from the region to
+            // one coastal town, with the aerial photo and the buildings in 3D, then a slow orbit.
+            id: 'harlingen', legend: 'harlingen', location: CAM.harlingen, drift: 50, driftMs: 45000, badge: 'narrow', marquee: true,
+            layers: [['nlfoto', 1], ['nlfoto-water', 1], ['nlfoto-wad-flats', 1], ['bld', 0.85]],
+            tag: 'Definition 3 of 3 · Close-up', tagColor: '#D55E00',
+            title: 'Harlingen: inside all three',
+            html: 'A port town on the Wadden Sea, with the ferries to Vlieland and Terschelling. As a coastal municipality it is part of the narrow definition, and so also of the default one (Noord-Friesland) and the broad one (Fryslân).<br><br>' +
+                'The communities that live directly with the Wadden Sea are the core that every definition shares.'
+        }),
+        chapter({
+            id: 'compare', legend: 'compare', location: CAM.compare, drift: 24, driftMs: 36000, badge: 'all', marquee: true,
+            // The signature view (Dec 2026): the three definitions stacked as plates, broad at the bottom, narrow on top.
+            layers: [['slab-broad', 0.8], ['slab-def', 0.8], ['slab-nar', 0.85]],
+            title: 'From broad to narrow',
+            tag: '5 · Stacked',
+            html: 'On the map the three are stacked: broad on the ground, default above it, narrow on top. From broad to narrow, the SES shrinks from 65,304 to 23,614 km². Most of the difference lies at sea, from 24 nautical miles to the Wadden Sea itself, and in the Dutch hinterland, from provinces to coastal municipalities.' +
+                '<table><tr><th>Definition</th><th>Land units (NL / DE / DK)</th><th>Sea</th><th>km²</th></tr>' +
+                '<tr><td style="color:#CC79A7"><b>Broad</b></td><td>Provinces / Kreise / Municipalities</td><td>24 NM</td><td>65,304</td></tr>' +
+                '<tr><td style="color:#0072B2"><b>Default</b></td><td>COROP regions / Kreise / Municipalities</td><td>12 NM</td><td>47,667</td></tr>' +
+                '<tr><td style="color:#D55E00"><b>Narrow</b></td><td>Coastal municipalities in all three</td><td>Wadden Sea</td><td>23,614</td></tr></table>' +
+                'Which line to use depends on the question: the broad one for the regional economy and governance, the default one for most comparisons, the narrow one for communities that live directly on the Wadden Sea.'
+        }),
+        chapter({
+            // Round 3: the map unlocks here (wadMove in layers.js); the legend switches the layers on and off.
+            id: 'explore', legend: 'explore', location: CAM.explore, drift: 0, badge: 'all',
+            layers: [['ses-broader', 1], ['ses-default', 1], ['ses-narrow', 1], ['people-3d', 0.92]],
+            title: 'Explore the map yourself',
+            tag: '6 · Your turn',
+            html: 'Drag to move the map; hold Ctrl (⌘ on a Mac) and scroll to zoom. Click a block for the people who live there, or any other spot to see which definitions it lies in. The legend switches the layers on and off.<br><br>' +
+                'On a phone, move the map with two fingers.'
+        })
+    ]
+};

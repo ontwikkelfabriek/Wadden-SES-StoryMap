@@ -54,6 +54,7 @@
         function padCase(name) {
             var l = legend(), pad = w.map.getPadding().bottom, want = l.top > 0 ? Math.round(H - l.top + 8) : 10;
             check(name + ': chapter padding bottom = room below the legend top + 8', Math.abs(pad - want) <= 1, { paddingBottom: pad, legendTop: l.top, legendHeight: l.height, want: want, folded: l.folded });
+            creditClear(name + ' (legend)', l.top > 0 ? d.getElementById('legend') : null);
         }
         // An area of the narrow chapter whose column point lies inside the canvas and answers a click: the one nearest the middle.
         function pickPoint() {
@@ -79,19 +80,28 @@
         }
         function cardState(name, maxH) {
             var card = d.getElementById('wad-card'), h = card.offsetHeight, pad = w.map.getPadding().bottom, sel = w.wadSel;
-            var pt = sel ? w.map.project(sel.at) : { x: NaN, y: NaN }, freeBottom = H - h - 8;
+            var cb = Math.round(parseFloat(getComputedStyle(card).bottom)), pt = sel ? w.map.project(sel.at) : { x: NaN, y: NaN }, freeBottom = H - h - cb;
             check(name + ': card height ≤ ' + maxH, h > 0 && h <= maxH, { className: card.className, height: h });
             // ±1 px: the card's height can round differently by a pixel between the glide's start and the measurement (dark page).
-            check(name + ': camera padding bottom = card + 18 (±1)', Math.abs(pad - (h + 18)) <= 1, { paddingBottom: pad, card: h });
+            check(name + ': camera padding bottom = card + its gap + 10 (±1)', Math.abs(pad - (h + cb + 10)) <= 1, { paddingBottom: pad, card: h });
             check(name + ': area point in the free part above the card', pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= freeBottom,
                 { x: Math.round(pt.x), y: Math.round(pt.y), freeBottom: freeBottom });
+            creditClear(name, card);
         }
         function storyState() {
             var box = d.querySelector('.step.active:not(.wad-photo-step) > div'), cs = box && getComputedStyle(box);
             return { focus: d.body.classList.contains('wad-focus'), boxOpacity: cs && cs.opacity, boxVisibility: cs && cs.visibility, legend: legend().display, card: d.getElementById('wad-card').className };
         }
+        // Round 6: ?v=v6 checks v6 (default v5); from v6 on, the credit line must show and nothing may cover it.
+        var VER = new URLSearchParams(location.search).get('v') || 'v5', PREV = 'v' + (Number(VER.slice(1)) - 1);
+        function creditClear(name, el) {
+            var c = d.getElementById('wad-osm'); if (VER === 'v5') return;
+            var r = c && c.getBoundingClientRect(), e = el && el.getBoundingClientRect();
+            check(name + ': credit line shown, nothing over it', !!c && r.height > 0 && /OpenStreetMap/.test(c.textContent) && /CARTO/.test(c.textContent) && (!e || !e.height || e.bottom <= r.top),
+                { credit: r && { top: Math.round(r.top), height: Math.round(r.height), width: Math.round(r.width) }, other: e && { bottom: Math.round(e.bottom) } });
+        }
         async function run() {
-            f.src = '../v5/' + page;
+            f.src = '../' + VER + '/' + page;
             await new Promise(function (r) { f.addEventListener('load', r, { once: true }); });
             w = f.contentWindow; d = w.document;
             check('frame size', w.innerWidth === W && w.innerHeight === H, { w: w.innerWidth, h: w.innerHeight });
@@ -156,9 +166,9 @@
 
             // 3. The slider pages' frames.
             for (var pg of ['compare.html', 'compare-dark.html']) {
-                var h = await (await fetch('../v5/' + pg, { cache: 'no-store' })).text();
+                var h = await (await fetch('../' + VER + '/' + pg, { cache: 'no-store' })).text();
                 var srcs = Array.from(h.matchAll(/<iframe[^>]* src="([^"]+)"/g)).map(function (m) { return m[1]; });
-                check('v5/' + pg + ' frames', srcs.join(' | ') === (pg === 'compare.html' ? '../v4/index.html | index.html' : '../v4/dark.html | dark.html'), srcs);
+                check(VER + '/' + pg + ' frames', srcs.join(' | ') === (pg === 'compare.html' ? '../' + PREV + '/index.html | index.html' : '../' + PREV + '/dark.html | dark.html'), srcs);
             }
         }
         run().catch(function (e) { check('error', false, String(e && e.stack || e)); }).then(function () {
