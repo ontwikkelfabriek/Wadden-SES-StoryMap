@@ -111,6 +111,8 @@ Round 24: on phones the map's credits are hidden completely while a card is open
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v24/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v24/dark.html (dark).
 Round 25 (the review of 8 Dec 2026, part A): phones show each chapter's subject above its text and split long chapters into one card per paragraph; the legend fades under a card; two-finger zoom works again; language tag, share preview and a map description; the quality image is WebP (336 KB instead of 1 MB) and loads after the first screen.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v25/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v25/dark.html (dark).
+Round 26 (the review of 8 Dec 2026, parts B and C): OpenFreeMap as the base map (no key; its credit folds into the (i) after 5 s), tidal flats and 3D buildings from its tiles; a source line under each chapter; an open "Sources and data" section with links, downloads (GeoJSON, CSV), further reading and how to cite; a shareable address for a found place (?place=Den%20Helder); a sortable table of all areas.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v26/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v26/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):

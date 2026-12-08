@@ -1,0 +1,4 @@
+definition,total_km2,land_km2,sea_km2,land_units,sea
+broad,65304,29010,36294,"4 Dutch provinces, 18 German Kreise, 4 Danish municipalities",up to 24 nautical miles
+default,47667,24875,22792,"6 Dutch COROP regions, 18 German Kreise, 4 Danish municipalities",up to 12 nautical miles
+narrow,23614,15712,7902,"coastal municipalities (Eurostat coastal typology): 15 Dutch, 310 German, 4 Danish","the Wadden Sea itself (Baptist et al. 2019)"
