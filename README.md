@@ -99,6 +99,8 @@ Round 18, reader features: explanations of terms (a dotted line under SES, COROP
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v18/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v18/dark.html (dark).
 Round 19: a place in the text does what a click on that area in the map does (the same selection, card and zoom; a second click closes it); where a chapter's areas can't be clicked (the Danish municipalities, Vlieland and Terschelling), the link outlines them in the selection style and fits the map to them.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v19/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v19/dark.html (dark).
+Round 20: a found place or tour stop fits the area it lies in into the free screen above the card; that card is dense (one row per definition, no plates); area cards show each number once; the count-up and the shrinking bars play only the first time.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v20/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v20/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
