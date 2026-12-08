@@ -1745,7 +1745,7 @@ function wadFindShow(name, sub, pt, top, nav, tour, again) {
             return '<div class="wad-in' + (on ? '' : ' wad-out') + '" style="border-left-color:' + WAD_BADGES[x[0]][1] + '"><span>' + x[1] + '</span>' +
                 (on ? (d ? wadEsc(d.name) + (d.p.unit ? ' <small>' + wadEsc(d.p.unit) + '</small>' : '') : 'inside') : 'outside') + '</div>';
         }).join('');
-        var html = (sub ? '<div class="wad-fsub">' + wadEsc(sub) + '</div>' : '') + (top || '') + '<div class="wad-ins">' + ins + '</div>' + (u.def || u.broad ? wadPopChart((u.def || u.broad).p.country, (u.def || u.broad).name, true) : '') + (nav || '');   // round 29
+        var html = (sub ? '<div class="wad-fsub">' + wadEsc(sub) + '</div>' : '') + (top || '') + '<div class="wad-ins">' + ins + '</div>' + (u.def || u.broad ? '<div style="--accent:' + WAD_BADGES[u.def ? 'def' : 'broad'][1] + '">' + wadPopChart((u.def || u.broad).p.country, (u.def || u.broad).name, true) + '</div>' : '') + (nav || '');   // round 29
         wadCardShow(map, wadCardHtml({ title: name, html: html, accent: '#9aa2a8' }), []);
         var g = (u.narrow || u.def || u.broad || {}).g, sc = WAD_SEL.teal;
         if (g) {
@@ -1896,7 +1896,7 @@ function wadReaderInit() {
         '.wad-card .wad-tour-p{margin:1px 0 6px;font:400 13px/1.35 var(--sans)}', '.wad-card .wad-fsub{opacity:.7;font-size:12px;margin:0 0 4px}',
         '.wad-card .wad-ins{margin-top:4px;font:400 12.5px/1.3 var(--sans)}',
         '.wad-card .wad-in{border-left:3px solid;padding:1px 0 1px 7px;margin:3px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}', '.wad-card .wad-out{opacity:.45}',
-        '.wad-card .wad-in span{display:inline-block;width:58px;font-weight:700}',
+        '.wad-card .wad-in span{display:inline-block;min-width:58px;padding-right:8px;font-weight:700}',
         '.wad-card .wad-in small{opacity:.65}'
     ].join('');
     document.head.appendChild(st);
