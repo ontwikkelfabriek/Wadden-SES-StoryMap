@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Round 6 | Round 7 (dark) · Where does the Wadden Sea end?</title>
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,user-scalable=no">
+    <style>
+        /* Round 10 (as rounds 4 to 9): v9 and v10 full screen on top of each other, v10 clipped from the handle; fixed versions, no query parameter. */
+        html, body { margin: 0; height: 100%; overflow: hidden; background: #1d2224; }
+        .side { position: fixed; inset: 0; }
+        .side iframe { display: block; width: 100%; height: 100%; border: 0; }
+        #R { clip-path: inset(0 0 0 50%); }   /* the clipped-out part takes no clicks, so a click goes to the side it lands on */
+        #handle { position: fixed; top: 0; bottom: 0; left: 50%; width: 44px; margin-left: -22px; z-index: 10; cursor: ew-resize; touch-action: none; outline: none; }
+        #handle::before { content: ""; position: absolute; top: 0; bottom: 0; left: 21px; width: 2px; background: #fff; box-shadow: 0 0 6px rgba(0, 0, 0, .45); }
+        #knob { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: flex; gap: 3px; white-space: nowrap;
+            font: 600 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        #knob span { padding: 7px 8px; border-radius: 4px; background: rgba(16, 24, 32, .92); color: #e8eef2; box-shadow: 0 1px 6px rgba(0, 0, 0, .3); }
+        #handle:focus-visible #knob span { box-shadow: 0 0 0 2px #7cc4ff; }
+    </style>
+</head>
+<body data-wad-compare="v9|v10">
+    <div class="side" id="L"><iframe id="fL" src="../v9/dark.html" title="Round 9 (v9)"></iframe></div>
+    <div class="side" id="R"><iframe id="fR" src="dark.html" title="Round 10 (v10)"></iframe></div>
+    <div id="handle" role="slider" tabindex="0" aria-label="Slide between round 9 (left) and round 10 (right)" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <div id="knob"><span>‹ v9</span><span>v10 ›</span></div>
+    </div>
+    <script>
+        var frames = [document.getElementById('fL'), document.getElementById('fR')], clip = document.getElementById('R'), handle = document.getElementById('handle'), at = 0.5;
+        // The handle: drag with mouse or finger (pointer capture keeps the drag over the frames), or the arrow keys.
+        function slide(x) {
+            x = Math.max(0, Math.min(innerWidth, x)); at = x / innerWidth;
+            clip.style.clipPath = 'inset(0 0 0 ' + x + 'px)'; handle.style.left = x + 'px'; handle.setAttribute('aria-valuenow', Math.round(at * 100));
+        }
+        handle.addEventListener('pointerdown', function (e) { handle.setPointerCapture(e.pointerId); slide(e.clientX); e.preventDefault(); });
+        handle.addEventListener('pointermove', function (e) { if (handle.hasPointerCapture(e.pointerId)) slide(e.clientX); });
+        handle.addEventListener('keydown', function (e) {
+            var d = { ArrowLeft: -0.05, ArrowRight: 0.05 }[e.key];
+            if (d) { e.preventDefault(); slide((at + d) * innerWidth); }
+        });
+        addEventListener('resize', function () { slide(at * innerWidth); });
+
+        // Scrolling is shared by chapter: the other side goes to the same anchor (#header, every .step, #footer) and the same
+        // place within it. Our own scrollTo is ignored by a guard that holds its target and swallows only an event within 1 px of it.
+        var hooked = [false, false], guard = [null, null], last = 0;
+        function anchors(d) { return [d.getElementById('header')].concat([].slice.call(d.querySelectorAll('.step')), [d.getElementById('footer')]).filter(Boolean); }
+        function sync(from) {
+            var to = 1 - from, a = frames[from].contentWindow, b = frames[to].contentWindow;
+            if (!hooked[to]) return;
+            var list = anchors(a.document), el = list[0];
+            list.forEach(function (x) { if (x.getBoundingClientRect().top <= 1) el = x; });   // the last anchor that starts at or above the top
+            var twin = el && el.id && b.document.getElementById(el.id);
+            if (!twin) return;   // that step isn't there yet (still loading): stay put, syncing resumes at the next shared one
+            var r = el.getBoundingClientRect(), t = twin.getBoundingClientRect(), f = r.height ? -r.top / r.height : 0;
+            var y = Math.round(Math.max(0, Math.min(b.document.documentElement.scrollHeight - b.innerHeight, b.scrollY + t.top + f * t.height)));
+            if (Math.abs(y - b.scrollY) < 1) return;   // no move: no guard, so it can't eat the reader's next scroll
+            guard[to] = y; b.scrollTo(0, y);
+        }
+        function hook(k) {
+            var w = frames[k].contentWindow;
+            if (hooked[k] || !w || !w.document.getElementById('footer')) return;
+            hooked[k] = true;
+            w.addEventListener('scroll', function () {
+                if (guard[k] !== null && Math.abs(w.scrollY - guard[k]) <= 1) { guard[k] = null; return; }
+                guard[k] = null; last = k; sync(k);
+            }, { passive: true });
+            if (hooked[1 - k]) sync(last);   // the late frame: one sync from the side last scrolled (v9 if neither was)
+        }
+        frames.forEach(function (f, k) {
+            f.addEventListener('load', function () { hook(k); });
+            if (f.contentDocument && f.contentDocument.readyState === 'complete') hook(k);
+        });
+    </script>
+</body>
+</html>

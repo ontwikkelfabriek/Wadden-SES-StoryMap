@@ -74,6 +74,10 @@ Round 9: every chapter change of more than 4 zoom levels is now the same quick f
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/dark.html (dark).
 The v8 | v9 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v9/compare-dark.html (dark).
+Round 10: getting around, like ArcGIS StoryMaps' navigation: once the title page has scrolled away a slim bar shows the parts (Introduction, 1 Landscape, 2 Lines, 3 Three definitions, Explore) with the current one marked, a progress line and a Share button (on phones one "Part ▾" button with the same list); the title page lists the parts as buttons; every chapter has its own link (#broad, #harlingen…) that the address bar follows while reading. WAD_NAV = false in v10/layers.js switches it off.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/dark.html (dark).
+The v9 | v10 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
