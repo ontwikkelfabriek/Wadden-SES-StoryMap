@@ -405,6 +405,9 @@
                     var chapter = config.chapters[current_chapter];
 
                     response.element.classList.add('active');
+                    // Round 18: the same chapter leaving and coming back within a second (its box changed height under the
+                    // middle line) is not a new chapter: no new flight, the card and the reader's map stay.
+                    if (wadLastExit && wadLastExit.id === chapter.id && chapter.id === wadActive && performance.now() - wadLastExit.t < 1000) return;
                     wadMove(map, chapter);   // slow flight, then a slow turn (layers.js)
 
                     // Update main marker
@@ -444,6 +447,7 @@
                 .onStepExit(response => {
                     var chapter = config.chapters.find(chap => chap.id === response.element.id);
                     response.element.classList.remove('active');
+                    wadLastExit = { id: chapter.id, t: performance.now() };
                     if (chapter.onChapterExit.length > 0) {
                         chapter.onChapterExit.forEach(setLayerOpacity);
                     }

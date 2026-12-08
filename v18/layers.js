@@ -363,7 +363,7 @@ function padView(map) {
 // then keeps turning slowly while you read (chapter.drift degrees over chapter.driftMs). Readers who ask their
 // system for reduced motion get a jump and no drift (MapLibre turns flyTo into jumpTo for them).
 var WAD_REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-var wadActive = null, wadCreditsShown = false;
+var wadActive = null, wadCreditsShown = false, wadLastExit = null;   // round 18: wadLastExit, the last step left (index.html)
 // Map credits. Round 6 (the user, 8 Dec 2026): one small line, "© OpenStreetMap contributors © CARTO", always visible in
 // the lower right (CARTO's rule: visible on the map, not hidden, faded or behind a click; it also covers OpenStreetMap's
 // "shown from the start"). Every other source sits behind the (i) button, folded until tapped.
@@ -1515,19 +1515,20 @@ function wadReaderInit() {
         '.step .wad-stats b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}',
         '@media (max-width:750px){.step .wad-stats b{font-size:23px}}',
         '.wad-shrink{margin:14px 0 6px;font-family:var(--sans)}',
-        '.wad-shrink > div{display:grid;grid-template-columns:64px 1fr 72px;align-items:center;gap:10px;margin:7px 0}',
+        '.wad-shrink > div{width:100% !important;box-sizing:border-box;display:grid;grid-template-columns:64px 1fr 72px;align-items:center;gap:10px;margin:7px 0}',
         '.wad-shrink span{font:700 13px/1 var(--sans);color:var(--c)}',
         '.wad-shrink i{display:block;height:16px;width:0;border-radius:3px;background:var(--c);transition:width 1.1s cubic-bezier(.2,.7,.2,1)}',
         '.step.active .wad-shrink i{width:var(--w)}',
         '.wad-shrink em{font:700 19px/1 var(--sans);font-style:normal;text-align:right;font-variant-numeric:tabular-nums}',
-        '.wad-find{margin-top:16px;font-family:var(--sans)}',
+        '.wad-find{position:relative;margin-top:16px;font-family:var(--sans)}',
         '.wad-find-h{display:block;font:700 11.5px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:' + soft + ';margin-bottom:7px}',
         '.wad-find-row{display:flex;flex-wrap:wrap;gap:8px}',
         '.wad-find input{flex:1 1 180px;min-width:0;font:400 16px/1.2 var(--sans);padding:10px 12px;border-radius:8px;border:1px solid ' + line + ';background:' + field + ';color:' + ink + ';box-sizing:border-box}',
         '.wad-find input:focus{outline:2px solid ' + acc + ';outline-offset:0}',
         '.wad-tour-go{font:600 14px/1 var(--sans);padding:10px 14px;border-radius:8px;border:1.5px solid ' + acc + ';color:' + acc + ';background:none;cursor:pointer;white-space:nowrap}',
         '.wad-tour-go:hover{background:' + tint + '}',
-        '.wad-find-list{list-style:none;margin:6px 0 0;padding:0}',
+        '.wad-find-list{list-style:none;margin:0;padding:0;position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:3;border-radius:10px;background:' + (dark ? '#1b2731' : '#fff') + '}',
+        '.wad-find-list:not(:empty){padding:5px;box-shadow:0 10px 28px rgba(0,0,0,.25);border:1px solid ' + line + '}',
         '.wad-find-list li{padding:8px 10px;border-radius:6px;cursor:pointer;font:600 14.5px/1.3 var(--sans);color:' + ink + '}',
         '.wad-find-list li:hover{background:' + tint + '}',
         '.wad-find-list li small{display:block;font-weight:400;font-size:12.5px;color:' + soft + '}',
