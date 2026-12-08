@@ -350,7 +350,8 @@ function wadChapterPad(H, legendTop) {
 function wadSplitBoxes() {
     if (window.innerWidth > 750) return;
     document.querySelectorAll('.step:not(.wad-photo-step) > div:only-child').forEach(function (box) {
-        var parts = [[]], kids = Array.prototype.slice.call(box.childNodes);
+        var host = box.children.length === 1 && box.firstElementChild.tagName === 'P' ? box.firstElementChild : box;   // the template wraps the text in a <p>
+        var parts = [[]], kids = Array.prototype.slice.call(host.childNodes);
         kids.forEach(function (n, i) {
             if (n.nodeName === 'BR' && kids[i + 1] && kids[i + 1].nodeName === 'BR') { parts.push([]); return; }
             if (n.nodeName === 'BR' && kids[i - 1] && kids[i - 1].nodeName === 'BR') return;
@@ -360,7 +361,8 @@ function wadSplitBoxes() {
         if (parts.length < 2) return;
         parts.slice(1).forEach(function (p) {
             var d = document.createElement('div'); d.className = box.className + ' wad-pp';
-            p.forEach(function (n) { d.appendChild(n); }); box.parentNode.appendChild(d);
+            var q = host === box ? d : d.appendChild(document.createElement('p'));
+            p.forEach(function (n) { q.appendChild(n); }); box.parentNode.appendChild(d);
         });
     });
 }
