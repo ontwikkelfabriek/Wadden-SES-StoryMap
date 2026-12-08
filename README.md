@@ -88,6 +88,8 @@ Round 13: a second tap on the picked plate in "From broad to narrow" deselects i
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v13/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v13/dark.html (dark).
 Round 14: the legend and the chapter label fade out once the credits footer comes up, instead of sliding under it.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v14/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v14/dark.html (dark).
+Round 15: the numbers 1, 2, 3 and the i sit in the middle of their circles in the navigation and on the title page; the star is a drawn shape.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v15/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v15/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
