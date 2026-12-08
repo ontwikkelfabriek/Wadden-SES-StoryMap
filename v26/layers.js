@@ -286,7 +286,7 @@ window.legend_none = function () { setLegend([]); };
         '@media (max-width:750px){#legend{left:8px;right:42px;top:auto;bottom:22px;font-size:11px;max-width:none;max-height:24vh;padding:7px 10px}',
         '#legend .row{margin-top:3px}#inset-map{display:none}',
         '.step > div{padding:18px 16px !important}.step div{font-size:15.5px !important}',
-        '.step > div.wad-pp{margin-top:28vh}', '#legend.wad-leg-under{opacity:.1;pointer-events:none}',   // round 25
+        '.step > div.wad-pp{margin-top:28vh}', '#legend.wad-leg-under{opacity:.1 !important;pointer-events:none}',   // round 25
         '.step.wad-photo-step{width:100% !important;margin:0 !important}.step .wad-photo-text{padding:18px 18px 20px}',
         '.step table{font-size:12px}.step th,.step td{padding:3px 5px 3px 0}.step h3{font-size:1.45rem !important}}'
     ].concat(dark ? [
@@ -320,6 +320,8 @@ function calmBasemap(map) {
         ['landcover_wood', 'landuse_park', 'park'].forEach(function (id) { paint(id, 'fill-color', '#3b3c3c'); });   // round 26: OpenFreeMap's ids
         paint('building', 'fill-color', '#4a4c4c');
         ['boundary_state', 'boundary_country_z0-4', 'boundary_country_z5-'].forEach(function (id) { paint(id, 'line-color', '#55585a'); });
+        // OpenFreeMap's dark roads are near-black lines over the lighter land: much quieter here.
+        (map.getStyle().layers || []).forEach(function (l) { if (l.type === 'line' && /^(highway|tunnel|bridge|railway|road|aeroway)/.test(l.id)) paint(l.id, 'line-opacity', 0.18); });
         paint('water', 'fill-color', '#1d2224');
         paint('waterway', 'line-color', '#1d2224');
         ['boundary_country_inner', 'boundary_country_outline', 'boundary_state', 'boundary_county'].forEach(function (id) { paint(id, 'line-color', '#55585a'); });
