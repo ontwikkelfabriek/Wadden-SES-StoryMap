@@ -105,6 +105,8 @@ Round 21: on phones the search list opens above the box (the keyboard covered it
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v21/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v21/dark.html (dark).
 Round 22: a found place or tour stop zooms in less (zoom 9 on phones, 9.6 on laptops, a flatter tilt), so the town shows with its surroundings.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v22/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v22/dark.html (dark).
+Round 23: on phones an open card has no Details/Less button (the details always show), and the map's credit line moves into the card, so the card reaches the bottom edge and the full width.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v23/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v23/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
