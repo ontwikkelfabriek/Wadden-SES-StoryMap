@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Layout check, round 5 (phone, by reading the page)</title>
+    <!-- docs/round5-plan.md §4: frames v5 at 390×844 (a phone), drives it through the same-origin frame and reads the DOM and the
+         camera; nothing is captured as an image. Serve the repository (node tools/serve.mjs, port 8777) and open
+         http://127.0.0.1:8777/tools/layout-check.html in a visible tab (a hidden tab stops the camera animation).
+         ?page=dark.html checks the dark page. The result is in #out and in window.layoutResult. -->
+    <style>
+        body { margin: 0; font: 13px/1.4 system-ui, sans-serif; display: flex; gap: 16px; }
+        #wrap { width: 390px; height: 844px; flex: 0 0 auto; transform-origin: 0 0; }
+        #f { width: 390px; height: 844px; border: 1px solid #999; }
+        #out { margin: 8px; white-space: pre-wrap; }
+        .fail { color: #b00; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div id="wrap"><iframe id="f" title="v5 at 390×844"></iframe></div>
+    <pre id="out">running…</pre>
+    <script>
+        var W = 390, H = 844, page = new URLSearchParams(location.search).get('page') === 'dark.html' ? 'dark.html' : 'index.html';
+        var f = document.getElementById('f'), out = document.getElementById('out'), checks = [], w, d;
+        window.layoutResult = { done: false, page: page, checks: checks };
+        document.getElementById('wrap').style.transform = 'scale(' + Math.min(1, (innerHeight - 4) / H) + ')';
+        function check(name, ok, value) { checks.push({ name: name, ok: !!ok, value: value }); show(); }
+        function note(name, value) { checks.push({ name: name, ok: null, value: value }); show(); }
+        function show() {
+            out.innerHTML = checks.map(function (c) {
+                return '<span class="' + (c.ok === false ? 'fail' : '') + '">' + (c.ok === null ? 'note ' : c.ok ? 'ok   ' : 'FAIL ') + c.name + ': ' + JSON.stringify(c.value) + '</span>';
+            }).join('\n') + (window.layoutResult.done ? '\n\n' + window.layoutResult.summary : '\n…');
+        }
+        function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+        async function until(fn, ms) { var t = performance.now(); while (!fn()) { if (performance.now() - t > ms) return false; await sleep(100); } return true; }
+        // The camera's next stop at least `min` ms from now (a flight or glide stops the previous move at once, with its own moveend).
+        function moveEnd(min, ms) {
+            var t0 = performance.now();
+            return new Promise(function (res) {
+                function h() { if (performance.now() - t0 >= min) { w.map.off('moveend', h); res(true); } }
+                w.map.on('moveend', h); setTimeout(function () { w.map.off('moveend', h); res(false); }, ms);
+            });
+        }
+        async function goTo(id) {
+            var p = moveEnd(1500, 15000);
+            d.getElementById(id).scrollIntoView();
+            var ok = await p;
+            check('flight to ' + id + ' ended (wadActive ' + w.wadActive + ')', ok && w.wadActive === id, ok);
+            await sleep(400);
+        }
+        function legend() {
+            var l = d.getElementById('legend'), r = l.getBoundingClientRect(), cs = getComputedStyle(l);
+            return { display: cs.display, folded: l.classList.contains('wad-folded'), top: Math.round(r.top), height: Math.round(r.height) };
+        }
+        function padCase(name) {
+            var l = legend(), pad = w.map.getPadding().bottom, want = l.top > 0 ? Math.round(H - l.top + 8) : 10;
+            check(name + ': chapter padding bottom = room below the legend top + 8', Math.abs(pad - want) <= 1, { paddingBottom: pad, legendTop: l.top, legendHeight: l.height, want: want, folded: l.folded });
+        }
+        // An area of the narrow chapter whose column point lies inside the canvas and answers a click: the one nearest the middle.
+        function pickPoint() {
+            var s = w.wadSets.narrow, best = null;
+            s.items.forEach(function (it, i) {
+                var p = w.map.project(it.at);
+                if (p.x < 20 || p.y < 20 || p.x > W - 20 || p.y > H - 140) return;
+                var hits = w.map.queryRenderedFeatures([p.x, p.y], { layers: w.WAD_CLICK.narrow });
+                if (!hits.length) return;
+                var dist = Math.hypot(p.x - W / 2, p.y - H / 2);
+                if (!best || dist < best.dist) best = { i: i, p: p, dist: dist, name: it.name };
+            });
+            return best;
+        }
+        async function openCard() {
+            var b = pickPoint();
+            if (!b) { check('an area to tap inside the canvas', false, null); return false; }
+            var p = moveEnd(1500, 15000);
+            w.map.fire('click', { point: b.p, lngLat: w.map.unproject(b.p), originalEvent: { target: w.map.getCanvas() } });
+            var ok = await p; await sleep(400);
+            check('tap on ' + b.name + ' at (' + Math.round(b.p.x) + ', ' + Math.round(b.p.y) + '): card opened, glide ended', ok && !!w.wadSel, { opened: w.wadSel && w.wadSets.narrow.items[w.wadSel.i].name });
+            return true;
+        }
+        function cardState(name, maxH) {
+            var card = d.getElementById('wad-card'), h = card.offsetHeight, pad = w.map.getPadding().bottom, sel = w.wadSel;
+            var pt = sel ? w.map.project(sel.at) : { x: NaN, y: NaN }, freeBottom = H - h - 8;
+            check(name + ': card height ≤ ' + maxH, h > 0 && h <= maxH, { className: card.className, height: h });
+            check(name + ': camera padding bottom = card + 18', pad === h + 18, { paddingBottom: pad, card: h });
+            check(name + ': area point in the free part above the card', pt.x >= 0 && pt.x <= W && pt.y >= 0 && pt.y <= freeBottom,
+                { x: Math.round(pt.x), y: Math.round(pt.y), freeBottom: freeBottom });
+        }
+        function storyState() {
+            var box = d.querySelector('.step.active:not(.wad-photo-step) > div'), cs = box && getComputedStyle(box);
+            return { focus: d.body.classList.contains('wad-focus'), boxOpacity: cs && cs.opacity, boxVisibility: cs && cs.visibility, legend: legend().display, card: d.getElementById('wad-card').className };
+        }
+        async function run() {
+            f.src = '../v5/' + page;
+            await new Promise(function (r) { f.addEventListener('load', r, { once: true }); });
+            w = f.contentWindow; d = w.document;
+            check('frame size', w.innerWidth === W && w.innerHeight === H, { w: w.innerWidth, h: w.innerHeight });
+            check('map and the narrow figures loaded', await until(function () { return w.map && w.map.loaded() && w.wadSets && w.wadSets.narrow; }, 30000), null);
+
+            // 1. The chapter padding, apart: the first map chapter after a photo page (empty legend before), and explore (folded legend before).
+            await goTo('why');
+            await until(function () { var a = d.querySelector('.maplibregl-ctrl-attrib'); return a && !a.hasAttribute('open'); }, 10000); await sleep(700);   // credits folded
+            await goTo('part-landscape');
+            check('photo page: legend empty', d.getElementById('legend').innerHTML === '', legend());
+            await goTo('height');
+            padCase('height (after a photo page)');
+            await goTo('compare');
+            check('compare: legend folded before explore', legend().folded, legend());
+            await goTo('explore');
+            padCase('explore (folded legend before)');
+            check('explore: legend unfolded', !legend().folded, legend());
+
+            // 2. The card: back to municipalities, tap an area, then scroll 100 px, then tap again and open the strip.
+            await goTo('narrow');
+            check('narrow: legend folded again after explore', legend().folded, legend());
+            padCase('narrow');
+            if (!(await openCard())) return;
+            var st = storyState();
+            check('focus: text box faded out and hidden', st.focus && st.boxOpacity === '0' && st.boxVisibility === 'hidden', st);
+            check('focus: legend hidden', st.legend === 'none', st);
+            cardState('strip', 110);
+            var p = moveEnd(1500, 15000);
+            w.scrollBy(0, 100);
+            var back = await p; await sleep(400);
+            st = storyState();
+            check('scroll 100 px: card closed, flew back', back && st.card === '' && !st.focus && w.wadActive === 'narrow', { flewBack: back, wadActive: w.wadActive });
+            check('scroll 100 px: text box and legend back', st.boxOpacity === '1' && st.boxVisibility === 'visible' && st.legend !== 'none', st);
+            padCase('narrow after the fly-back');
+            if (!(await openCard())) return;
+            cardState('strip again', 110);
+            var fold = d.querySelector('#wad-card button.wad-fold');
+            p = moveEnd(300, 5000); fold.click(); var eased = await p; await sleep(300);
+            check('tap on the strip: card open, aria-expanded true, camera re-eased', d.getElementById('wad-card').classList.contains('wad-open') && fold.getAttribute('aria-expanded') === 'true' && eased, { eased: eased });
+            cardState('open card', Math.floor(0.45 * H));
+            var more = d.querySelector('#wad-card .wad-more'), mcs = more && getComputedStyle(more);
+            note('open card: details part', more && { overflowY: mcs.overflowY, touchAction: mcs.touchAction, overscroll: mcs.overscrollBehaviorY, scrollHeight: more.scrollHeight, clientHeight: more.clientHeight });
+            p = moveEnd(300, 5000); fold.click(); await p; await sleep(300);
+            cardState('folded back', 110);
+            d.querySelector('#wad-card [data-wad="x"]').click(); await sleep(600);
+            st = storyState();
+            check('×: card closed, text box and legend back', st.card === '' && !st.focus && st.legend !== 'none', st);
+
+            // 3. The slider pages' frames.
+            for (var pg of ['compare.html', 'compare-dark.html']) {
+                var h = await (await fetch('../v5/' + pg, { cache: 'no-store' })).text();
+                var srcs = Array.from(h.matchAll(/<iframe[^>]* src="([^"]+)"/g)).map(function (m) { return m[1]; });
+                check('v5/' + pg + ' frames', srcs.join(' | ') === (pg === 'compare.html' ? '../v4/index.html | index.html' : '../v4/dark.html | dark.html'), srcs);
+            }
+        }
+        run().catch(function (e) { check('error', false, String(e && e.stack || e)); }).then(function () {
+            var bad = checks.filter(function (c) { return c.ok === false; }).length;
+            window.layoutResult.done = true; window.layoutResult.summary = bad ? bad + ' check(s) failed' : 'All checks passed'; show();
+        });
+    </script>
+</body>
+</html>

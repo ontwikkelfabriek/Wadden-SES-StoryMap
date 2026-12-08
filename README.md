@@ -54,8 +54,15 @@ Round 4, one info card, a column on every area, swipe along the coast (`docs/rou
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/dark.html (dark).
 The v3 | v4 slider (drag the handle; both sides scroll together): https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v4/compare-dark.html (dark). It runs two maps at once, so it may be slow on older phones.
+Round 5, room for the map on phones: a tapped area turns the card into a strip and the story steps aside; a folded legend (`docs/round5-plan.md`, v2, v3 and v4 frozen):
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/dark.html (dark).
+The v4 | v5 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v5/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
 - `tools/check-round4.mjs` checks round 4 without a browser (areas, coast order, column sizes, chapter layers, compare pages): `node tools/check-round4.mjs v4`.
+- `tools/check-round5.mjs` checks round 5 the same way (round 4's checks on v5, the phone chapter padding, the v4 | v5 frames, the v5 pages' scripts): `node tools/check-round5.mjs v5`.
+- `tools/layout-check.html` checks the phone layout by reading the page, not looking at it: serve the repository with `node tools/serve.mjs 8777`
+  (127.0.0.1 only), open http://127.0.0.1:8777/tools/layout-check.html in a visible tab (`?page=dark.html` for dark) and read `#out`.
