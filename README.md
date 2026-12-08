@@ -78,6 +78,10 @@ Round 10: getting around, like ArcGIS StoryMaps' navigation: once the title page
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/dark.html (dark).
 The v9 | v10 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v10/compare-dark.html (dark).
+Round 11: the navigation looks better (on phones a card under the bar with a numbered row per part, a short line under each, the current one tinted, the page dimmed behind it; a share icon), a tap in Explore zooms into the area as in the other chapters, a clicked plate in "From broad to narrow" stays and the other two go see-through, and the light part pages lose the white band beside the title panel.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11/dark.html (dark).
+The v10 | v11 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
