@@ -83,6 +83,19 @@ function chapter(o) {
 }
 // The credits at the end: groups of [content, attribution] rows.
 function credits(groups) {
+    // Round 27: the footer in the chosen language: the labels from WAD_T.ui, the rows as fragments (WAD_FOOT_T), the photos from WAD_T.footerGroups.
+    if (typeof WAD_T !== 'undefined' && WAD_T) {
+        var li = { nl: 1, de: 2, da: 3 }[WAD_LANG], ui = function (s) { return WAD_T.ui[s] !== undefined ? WAD_T.ui[s] : s; };
+        var photos = WAD_T.footerGroups ? WAD_T.footerGroups(PHOTOS, CC_BY_SA)[1][1] : null;
+        groups = groups.map(function (g) {
+            if (g[0] === 'Photos' && photos) return [ui('Photos'), photos];
+            return [ui(g[0]), g[1].map(function (r) {
+                var h = r[1].replace('<i>Where does the Wadden Sea end?</i>', '<i>' + WAD_T.head.title + '</i>');
+                WAD_FOOT_T.forEach(function (f) { h = h.split(f[0]).join(f[li]); });
+                return [ui(r[0]), h];
+            })];
+        });
+    }
     // Folded by default, so the end of the story stays quiet; one click opens the list.
     // Round 26: open, and called "Sources and data" (the review of 8 Dec 2026: a folded list at the very end was easy to miss).
     return '<details class="wad-credits" open><summary class="wad-credits-h">Sources and data</summary>' + groups.map(function (g) {
@@ -163,7 +176,7 @@ var config = {
             ['Wadden Sea Quality Status Report', "<a href=\"https://qsr.waddensea-worldheritage.org/\" target=\"_blank\" rel=\"noopener\">qsr.waddensea-worldheritage.org</a> (Common Wadden Sea Secretariat)"]
         ]],
         ['How to cite', [
-            ['This story map', 'Sarker, M.H. and Sijtsma, F.J. (2026). <i>Where does the Wadden Sea end?</i> Story map, Wadden Sea SES Portal, University of Groningen. Draft, version 26 (8 Dec 2026). https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/']
+            ['This story map', 'Sarker, M.H. and Sijtsma, F.J. (2026). <i>Where does the Wadden Sea end?</i> Story map, Wadden Sea SES Portal, University of Groningen. Draft, version 27 (8 Dec 2026). https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/']
         ]]
     ]),
     chapters: [

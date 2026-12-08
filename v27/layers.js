@@ -1483,7 +1483,7 @@ function wadI18nInit() {
         document.head.appendChild(st);
     }
     if (typeof WAD_T === 'undefined' || !WAD_T) return;
-    if (WAD_T.head && WAD_T.head.title) document.title = WAD_T.head.title + ' \u00b7 ' + (wadTrText('Wadden Sea SES Portal') || 'Wadden Sea SES Portal');
+    var dt = wadTrText(document.title); if (dt) document.title = dt;
     // Table numbers in the chapters (65,304) in the language's own form (65.304).
     document.querySelectorAll('.step td').forEach(function (td) { var t = td.textContent.trim(); if (/^\d{1,3}(,\d{3})+$/.test(t)) td.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc()); });
     wadTrTree(document.body);

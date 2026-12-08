@@ -71,3 +71,21 @@ var WAD_UIRE26 = {
     de: [['^(\\d+) rows · tap a column to sort$', '$1 Zeilen · zum Sortieren auf eine Spalte tippen']],
     da: [['^(\\d+) rows · tap a column to sort$', '$1 rækker · tryk på en kolonne for at sortere']]
 };
+// The footer rows hold links, so they are translated as fragments of their HTML (English fragment, then nl, de, da).
+var WAD_FOOT_T = [
+    [') and <a', ') en <a', ') und <a', ') og <a'],
+    ['>Statistics Netherlands (CBS)<', '>Centraal Bureau voor de Statistiek (CBS)<', '>Statistisches Amt der Niederlande (CBS)<', '>Hollands statistikkontor (CBS)<'],
+    ['; © EuroGeographics for the administrative boundaries', '; © EuroGeographics voor de bestuurlijke grenzen', '; © EuroGeographics für die Verwaltungsgrenzen', '; © EuroGeographics for de administrative grænser'],
+    ['After the <a', 'Naar de <a', 'Nach der <a', 'Efter <a'],
+    ['>Eurostat coastal typology<', '>kusttypologie van Eurostat<', '>Küstentypologie von Eurostat<', '>Eurostats kysttypologi<'],
+    [' (MSA, land); Water Framework Directive (', ' (MSA, land); Kaderrichtlijn Water (', ' (MSA, Land); Wasserrahmenrichtlinie (', ' (MSA, land); vandrammedirektivet ('],
+    [', EEA; coastal and transitional water); ', ', EEA; kust- en overgangswateren); ', ', EUA; Küsten- und Übergangsgewässer); ', ', EEA; kyst- og overgangsvande); '],
+    [' (sea)', ' (zee)', ' (Meer)', ' (hav)'],
+    [', data <a', ', data <a', ', Daten <a', ', data <a'],
+    ['© OpenStreetMap contributors', '© OpenStreetMap-bijdragers', '© OpenStreetMap-Mitwirkende', '© OpenStreetMap-bidragydere'],
+    ['>MapLibre storytelling template<', '>MapLibre-sjabloon voor kaartverhalen<', '>MapLibre-Vorlage für Story-Maps<', '>MapLibre-skabelon til kortfortællinger<'],
+    ['Story map, Wadden Sea SES Portal, University of Groningen. Draft, version ', 'Verhaalkaart, SES-portaal Waddenzee, Rijksuniversiteit Groningen. Concept, versie ', 'Story-Map, Wattenmeer-SES-Portal, Universität Groningen. Entwurf, Version ', 'Kortfortælling, Vadehavets SES-portal, Groningen Universitet. Udkast, version '],
+    ['M.H. and Sijtsma', 'M.H. en Sijtsma', 'M.H. und Sijtsma', 'M.H. og Sijtsma'],
+    [' (8 Dec 2026).', ' (8 dec. 2026).', ' (8. Dez. 2026).', ' (8. dec. 2026).']
+];
+WAD_UI26.nl['Data from'] = 'Data van'; WAD_UI26.de['Data from'] = 'Daten von'; WAD_UI26.da['Data from'] = 'Data fra';
