@@ -94,6 +94,9 @@ Round 16: a chapter's text box disappears completely once you scroll on (it used
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v16/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v16/dark.html (dark).
 Round 17: the numbers and the star are centred in their circles by their ink (measured in the browser), in the top bar, the phone's list and on the title page.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v17/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v17/dark.html (dark).
+**v17 is the last version without the reader features below** (git tag `v17-before-reader-features`).
+Round 18, reader features: explanations of terms (a dotted line under SES, COROP, Kreise, NM…; hover, tab or tap), links in the text that move the map or make a line pulse, the big figures counting up and three shrinking bars in "From broad to narrow", "Find your town" in Explore (the definitions' areas, then any place via OpenStreetMap's Nominatim), and a tour of ten stops along the coast. Each has its own switch (WAD_READER in layers.js).
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v18/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v18/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
