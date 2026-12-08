@@ -1514,6 +1514,7 @@ function wadReaderInit() {
         '.wad-act.on::after{background:currentColor}',
         '.step .wad-stats b{font-size:28px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}',
         '@media (max-width:750px){.step .wad-stats b{font-size:23px}}',
+        '.wad-shrink,.wad-shrink div,.wad-find,.wad-find div{padding:0 !important;background:none;box-shadow:none}',   // the template pads every div in a chapter box by 50 px
         '.wad-shrink{margin:14px 0 6px;font-family:var(--sans)}',
         '.wad-shrink > div{width:100% !important;box-sizing:border-box;display:grid;grid-template-columns:64px 1fr 72px;align-items:center;gap:10px;margin:7px 0}',
         '.wad-shrink span{font:700 13px/1 var(--sans);color:var(--c)}',
