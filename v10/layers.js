@@ -1116,7 +1116,7 @@ function wadNavMark(id) {
     WAD_NAV_PARTS.forEach(function (p, k) { if (ids.indexOf(p[0]) <= i) cur = k; });
     document.querySelectorAll('#wad-nav [data-go]').forEach(function (a, k) { a.classList.toggle('on', k === cur); });
     var b = document.querySelector('#wad-nav .wad-nav-cur'); if (b) b.textContent = WAD_NAV_PARTS[cur][1] + ' ▾';
-    if (i >= 0 && history.replaceState) history.replaceState(null, '', i === 0 ? location.pathname + location.search : '#' + id);
+    if (i >= 0 && history.replaceState) history.replaceState(null, '', location.pathname + location.search + (i === 0 ? '' : '#' + id));   // a full path: the page's <base href="../"> would turn a bare '#id' into the root page
 }
 function wadNavInit() {
     if (!WAD_NAV || document.getElementById('wad-nav')) return;
