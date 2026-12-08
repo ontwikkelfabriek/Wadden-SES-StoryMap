@@ -1773,7 +1773,7 @@ function wadFindInit() {
     if (ad) { ad.addEventListener('toggle', function () { if (ad.open) wadAreasTable(); }); document.getElementById('wad-areas-q').addEventListener('input', wadAreasTable); }
 }
 // Round 26: every area of the three definitions in one sortable, filterable table.
-var wadAreasSort = [4, -1];
+var wadAreasSort = [5, -1];   // round 28: most people first, so the first rows have every figure
 function wadAreasTable() {
     var t = document.querySelector('.wad-areas-t'); if (!t) return;
     var sets = [['broader', 'Broad'], ['default', 'Default'], ['narrow', 'Narrow']];
