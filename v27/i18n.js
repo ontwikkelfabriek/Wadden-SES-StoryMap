@@ -89,3 +89,6 @@ var WAD_FOOT_T = [
     [' (8 Dec 2026).', ' (8 dec. 2026).', ' (8. Dez. 2026).', ' (8. dec. 2026).']
 ];
 WAD_UI26.nl['Data from'] = 'Data van'; WAD_UI26.de['Data from'] = 'Daten von'; WAD_UI26.da['Data from'] = 'Data fra';
+WAD_UI26.nl['Use Ctrl + scroll to zoom the map'] = 'Gebruik Ctrl + scrollen om in te zoomen'; WAD_UI26.nl['Use ⌘ + scroll to zoom the map'] = 'Gebruik ⌘ + scrollen om in te zoomen'; WAD_UI26.nl['Use two fingers to move the map'] = 'Gebruik twee vingers om de kaart te verschuiven';
+WAD_UI26.de['Use Ctrl + scroll to zoom the map'] = 'Strg + Scrollen zum Zoomen der Karte'; WAD_UI26.de['Use ⌘ + scroll to zoom the map'] = '⌘ + Scrollen zum Zoomen der Karte'; WAD_UI26.de['Use two fingers to move the map'] = 'Zwei Finger zum Verschieben der Karte verwenden';
+WAD_UI26.da['Use Ctrl + scroll to zoom the map'] = 'Brug Ctrl + scroll for at zoome på kortet'; WAD_UI26.da['Use ⌘ + scroll to zoom the map'] = 'Brug ⌘ + scroll for at zoome på kortet'; WAD_UI26.da['Use two fingers to move the map'] = 'Brug to fingre til at flytte kortet';

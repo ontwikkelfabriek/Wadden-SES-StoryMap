@@ -1451,7 +1451,7 @@ function wadTrText(s) {
 function wadTrNode(n) {
     var v = n.nodeValue, t = v && v.trim(); if (!t || t.length > 400 || !/[A-Za-z]/.test(t)) return;
     var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return;
-    var r = wadTrText(t); if (r !== null) n.nodeValue = v.replace(t, r);
+    var core = t.replace(/s*|$/, ''), r = wadTrText(core); if (r !== null) n.nodeValue = v.replace(core, r);   // the attribution ends its parts with " | "
 }
 function wadTrTree(root) {
     if (root.nodeType === 3) return wadTrNode(root);
@@ -1485,6 +1485,8 @@ function wadI18nInit() {
     if (typeof WAD_T === 'undefined' || !WAD_T) return;
     var dt = wadTrText(document.title); if (dt) document.title = dt;
     // Table numbers in the chapters (65,304) in the language's own form (65.304).
+    // The big figures too; the English form stays in data-en for the count-up.
+    document.querySelectorAll('.wad-stats b, .wad-shrink em').forEach(function (b) { var t = b.textContent.trim(); if (/^d[d,]*(.d+)?$/.test(t)) { b.dataset.en = t; b.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc(), { minimumFractionDigits: (t.split('.')[1] || '').length }); } });
     document.querySelectorAll('.step td').forEach(function (td) { var t = td.textContent.trim(); if (/^\d{1,3}(,\d{3})+$/.test(t)) td.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc()); });
     wadTrTree(document.body);
     if (window.MutationObserver) new MutationObserver(function (ms) {
@@ -1527,7 +1529,7 @@ function wadCount(id) {
     box.querySelectorAll('.wad-stats b, .wad-shrink em').forEach(function (b) {
         if (b.dataset.to) return;   // round 20: count up only the first time; scrolling back shows the number as it is
         b.dataset.to = b.textContent;
-        var to = b.dataset.to, v = parseFloat(to.replace(/,/g, '')), dec = (to.split('.')[1] || '').length, t0 = performance.now(), me = b._run = (b._run || 0) + 1;
+        var to = b.dataset.to, v = parseFloat((b.dataset.en || to).replace(/,/g, '')), dec = ((b.dataset.en || to).split('.')[1] || '').length, t0 = performance.now(), me = b._run = (b._run || 0) + 1;
         if (isFinite(v) && wadLoc() !== 'en-GB') to = v.toLocaleString(wadLoc(), { minimumFractionDigits: dec, maximumFractionDigits: dec });   // round 27
         if (WAD_REDUCED || !isFinite(v)) { b.textContent = to; return; }
         (function step(now) {
