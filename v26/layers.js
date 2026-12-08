@@ -378,6 +378,8 @@ function wadSplitBoxes() {
     });
 }
 // Keep the map content clear of the story panel: pad every chapter view on the side of the panel.
+// Round 26: read ?place= at load (the first chapter change rewrites the address without it).
+var WAD_PLACE0 = typeof location !== 'undefined' ? /[?&]place=([^&#]+)/.exec(location.search) : null;
 var WAD_DEBUG = typeof location !== 'undefined' && /[?&]debug\b/.test(location.search), wadDbgLog = [];
 function wadDbg(t) {
     if (!WAD_DEBUG) return; wadDbgLog.push(new Date().toTimeString().slice(3, 8) + ' ' + t); wadDbgLog = wadDbgLog.slice(-6);
@@ -1666,7 +1668,7 @@ function wadFindInit() {
     });
     box.querySelector('.wad-tour-go').addEventListener('click', function () { wadTourGo(0); });
     // Round 26: ?place=Den%20Helder opens that place (a shared link).
-    var pm = /[?&]place=([^&#]+)/.exec(location.search);
+    var pm = WAD_PLACE0;
     if (pm) setTimeout(function () {
         var q = decodeURIComponent(pm[1].replace(/\+/g, ' ')), loc = wadFindLocal(q);
         inp.value = q;
