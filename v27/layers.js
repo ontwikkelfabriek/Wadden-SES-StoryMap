@@ -1661,7 +1661,7 @@ function wadFindShow(name, sub, pt, top, nav, tour, again) {
         if (wadActive !== 'explore') { if (!again) { wadNavGo('explore'); setTimeout(function () { wadFindShow(name, sub, pt, top, nav, tour, true); }, 700); } return; }
         wadUnfocus(map); wadFindOff(map); wadTourAt = tour === undefined ? -1 : tour;
         // Round 26: the address names the place, so the share button (and a copied address) opens it again.
-        if (tour === undefined && history.replaceState) history.replaceState(null, '', location.pathname + '?place=' + encodeURIComponent(name) + '#explore');
+        if (tour === undefined && history.replaceState) history.replaceState(null, '', location.pathname + '?place=' + encodeURIComponent(name) + (typeof WAD_LANG !== 'undefined' && WAD_LANG !== 'en' ? '&lang=' + WAD_LANG : '') + '#explore');
         // Round 20: one row per definition (its colour, and the area the place falls in, or "outside"), no plates above it.
         var u = w.units, ins = [['broad', 'Broad'], ['def', 'Default'], ['narrow', 'Narrow']].map(function (x) {
             var on = w.defs.indexOf(x[0]) >= 0, d = u[x[0]];
