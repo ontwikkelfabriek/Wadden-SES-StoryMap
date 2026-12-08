@@ -92,6 +92,8 @@ Round 15: the numbers 1, 2, 3 and the i sit in the middle of their circles in th
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v15/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v15/dark.html (dark).
 Round 16: a chapter's text box disappears completely once you scroll on (it used to stay at 6% as a faint ghost above or below the next one), in every chapter.
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v16/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v16/dark.html (dark).
+Round 17: the numbers and the star are centred in their circles by their ink (measured in the browser), in the top bar, the phone's list and on the title page.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v17/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v17/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
