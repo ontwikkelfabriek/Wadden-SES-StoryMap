@@ -346,7 +346,7 @@ function wadDbg(t) {
     if (!WAD_DEBUG) return; wadDbgLog.push(new Date().toTimeString().slice(3, 8) + ' ' + t); wadDbgLog = wadDbgLog.slice(-6);
 }
 if (WAD_DEBUG) {
-    window.addEventListener('error', function (e) { wadDbg('error: ' + e.message); });
+    window.addEventListener('error', function (e) { if (!/ResizeObserver/.test(e.message)) wadDbg('error: ' + e.message); });
     setInterval(function () {
         if (typeof map === 'undefined' || !map.getZoom) return;
         var el = document.getElementById('wad-debug');
