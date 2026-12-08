@@ -84,6 +84,8 @@ The v10 | v11 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v11/compare-dark.html (dark).
 Round 12: the chapter text boxes fade out as a part page's photo fades in (and back as it fades out), so the last chapter's box no longer hangs as a ghost next to the part's title; on all three part pages. No slider pages from this round on (until asked).
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v12/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v12/dark.html (dark).
+Round 13: a second tap on the picked plate in "From broad to narrow" deselects it (all three plates back), and so does a second tap on a picked area or block in the other chapters.
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v13/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v13/dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):

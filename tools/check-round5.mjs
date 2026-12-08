@@ -11,7 +11,7 @@
 //    the v5 pages' own scripts.
 // Usage: node tools/check-round5.mjs [folder=v5]   (also v6, round 6: the same checks, slider v5 | v6)
 //   (Node 18+). Exit code 1 on a failure.
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import vm from 'node:vm';
 
 const dir = process.argv[2] || 'v5', prev = 'v' + (Number(dir.slice(1)) - 1);   // v6: the slider is v5 | v6
@@ -107,6 +107,7 @@ check(ctx.config.chapters.filter(c => !COLS[c.id]).every(c => !c.onChapterEnter.
 
 console.log('\nCompare pages');
 for (const [page, left, right] of [['compare.html', `../${prev}/index.html`, 'index.html'], ['compare-dark.html', `../${prev}/dark.html`, 'dark.html']]) {
+  if (!existsSync(`${dir}/${page}`)) { console.log(`skip ${page}: none in this round (no slider pages since round 12)`); continue; }
   const h = readFileSync(`${dir}/${page}`, 'utf8'), frames = [...h.matchAll(/<iframe[^>]* src="([^"]+)"/g)].map(m => m[1]);
   check(JSON.stringify(frames) === JSON.stringify([left, right]), `${page}: frames fixed to ${frames.join(' | ')}`);
   check(!/location\.(search|hash)|URLSearchParams/.test(h), `${page}: no URL from outside becomes a frame`);
