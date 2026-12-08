@@ -68,7 +68,7 @@ var LEGEND_ITEMS = {
 // Which legend each chapter shows (chapter id -> legend keys).
 // config.js names these as callbacks: callback: 'legend_<chapter id>'
 var CHAPTER_LEGENDS = {
-    why: ['wsr'],
+    why: [],   // no legend on the first map: its one blue area is named in the text (the user, 8 Dec 2026)
     height: ['wsr'],
     quality: ['eq', 'wsrLine'],
     units: ['unitsDef', 'munis', 'wsr'],
@@ -109,8 +109,9 @@ function setLegend(keys) {
     if (!el) return;
     wadLegendKeys = keys || [];
     // Round 5 (§2): the phone's first line (the badge row, else "Legend") folds and unfolds; folded, a row of up to 6 swatches.
-    var h = window.innerWidth <= 750 ? ' wad-leg-h" role="button" tabindex="0" aria-expanded="' + wadLegendOpen + '"' : '"';
-    el.classList.toggle('wad-folded', !wadLegendOpen);
+    // A legend of one key is never folded: folded it would be a lone swatch with no words (the user, 8 Dec 2026).
+    var fold = wadLegendKeys.length > 1, h = window.innerWidth <= 750 && fold ? ' wad-leg-h" role="button" tabindex="0" aria-expanded="' + wadLegendOpen + '"' : '"';
+    el.classList.toggle('wad-folded', fold && !wadLegendOpen);
     // In explore each key is a toggle (round 3). Round 4: a click's info is in the card, no longer in the legend.
     el.innerHTML = (keys && keys.length) ? (b ? '<div class="wad-badge-row' + h + ' style="border-left-color:' + b[1] + '">' + b[0] + '</div><b>Legend</b>' : '<b class="' + h + '>Legend</b>') +
         '<div class="wad-sws">' + keys.slice(0, 6).map(function (k) { return '<span class="sw" style="' + LEGEND_ITEMS[k][1] + '"></span>'; }).join('') + '</div>' +

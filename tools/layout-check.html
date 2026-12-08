@@ -99,11 +99,13 @@
 
             // 1. The chapter padding, apart: the first map chapter after a photo page (empty legend before), and explore (folded legend before).
             await goTo('why');
+            check('why: no legend (one blue area, named in the text)', legend().display === 'none', legend());
             await until(function () { var a = d.querySelector('.maplibregl-ctrl-attrib'); return a && !a.hasAttribute('open'); }, 10000); await sleep(700);   // credits folded
             await goTo('part-landscape');
             check('photo page: legend empty', d.getElementById('legend').innerHTML === '', legend());
             await goTo('height');
             padCase('height (after a photo page)');
+            check('height: a one-key legend is never folded', !legend().folded && !d.querySelector('#legend .wad-leg-h'), legend());
             await goTo('compare');
             check('compare: legend folded before explore', legend().folded, legend());
             await goTo('explore');
