@@ -1451,7 +1451,7 @@ function wadTrText(s) {
 function wadTrNode(n) {
     var v = n.nodeValue, t = v && v.trim(); if (!t || t.length > 400 || !/[A-Za-z]/.test(t)) return;
     var p = n.parentNode; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName)) return;
-    var core = t.replace(/s*|$/, ''), r = wadTrText(core); if (r !== null) n.nodeValue = v.replace(core, r);   // the attribution ends its parts with " | "
+    var core = t.replace(/\s*\|$/, ''), r = wadTrText(core); if (r !== null) n.nodeValue = v.replace(core, r);   // the attribution ends its parts with " | "
 }
 function wadTrTree(root) {
     if (root.nodeType === 3) return wadTrNode(root);
@@ -1483,10 +1483,10 @@ function wadI18nInit() {
         document.head.appendChild(st);
     }
     if (typeof WAD_T === 'undefined' || !WAD_T) return;
-    var dt = wadTrText(document.title); if (dt) document.title = dt;
+    var dt = wadTrText(document.title.replace(' (dark)', '')); if (dt) document.title = dt;
     // Table numbers in the chapters (65,304) in the language's own form (65.304).
     // The big figures too; the English form stays in data-en for the count-up.
-    document.querySelectorAll('.wad-stats b, .wad-shrink em').forEach(function (b) { var t = b.textContent.trim(); if (/^d[d,]*(.d+)?$/.test(t)) { b.dataset.en = t; b.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc(), { minimumFractionDigits: (t.split('.')[1] || '').length }); } });
+    document.querySelectorAll('.wad-stats b, .wad-shrink em').forEach(function (b) { var t = b.textContent.trim(); if (/^\d[\d,]*(\.\d+)?$/.test(t)) { b.dataset.en = t; b.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc(), { minimumFractionDigits: (t.split('.')[1] || '').length }); } });
     document.querySelectorAll('.step td').forEach(function (td) { var t = td.textContent.trim(); if (/^\d{1,3}(,\d{3})+$/.test(t)) td.textContent = (+t.replace(/,/g, '')).toLocaleString(wadLoc()); });
     wadTrTree(document.body);
     if (window.MutationObserver) new MutationObserver(function (ms) {
