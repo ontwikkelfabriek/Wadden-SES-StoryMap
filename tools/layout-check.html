@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Layout check, round 5 (phone, by reading the page)</title>
+    <title>Layout check, rounds 5-7 (phone or ?size=1280x800, by reading the page)</title>
     <!-- docs/round5-plan.md §4: frames v5 at 390×844 (a phone), drives it through the same-origin frame and reads the DOM and the
          camera; nothing is captured as an image. Serve the repository (node tools/serve.mjs, port 8777) and open
          http://127.0.0.1:8777/tools/layout-check.html in a visible tab (a hidden tab stops the camera animation).
-         ?page=dark.html checks the dark page. The result is in #out and in window.layoutResult. -->
+         ?page=dark.html checks the dark page; round 7: &size=1280x800 frames a laptop (default 390x844, a phone). The result is in #out and in window.layoutResult. -->
     <style>
         body { margin: 0; font: 13px/1.4 system-ui, sans-serif; display: flex; gap: 16px; }
         #wrap { width: 390px; height: 844px; flex: 0 0 auto; transform-origin: 0 0; }
@@ -19,10 +19,11 @@
     <div id="wrap"><iframe id="f" title="v5 at 390×844"></iframe></div>
     <pre id="out">running…</pre>
     <script>
-        var W = 390, H = 844, page = new URLSearchParams(location.search).get('page') === 'dark.html' ? 'dark.html' : 'index.html';
+        var SIZE = (new URLSearchParams(location.search).get('size') || '390x844').split('x').map(Number), W = SIZE[0] || 390, H = SIZE[1] || 844, page = new URLSearchParams(location.search).get('page') === 'dark.html' ? 'dark.html' : 'index.html';
         var f = document.getElementById('f'), out = document.getElementById('out'), checks = [], w, d;
         window.layoutResult = { done: false, page: page, checks: checks };
-        document.getElementById('wrap').style.transform = 'scale(' + Math.min(1, (innerHeight - 4) / H) + ')';
+        ['wrap', 'f'].forEach(function (id) { var e = document.getElementById(id); e.style.width = W + 'px'; e.style.height = H + 'px'; });
+        document.getElementById('wrap').style.transform = 'scale(' + Math.min(1, (innerHeight - 4) / H, (innerWidth - 300) / W) + ')';
         function check(name, ok, value) { checks.push({ name: name, ok: !!ok, value: value }); show(); }
         function note(name, value) { checks.push({ name: name, ok: null, value: value }); show(); }
         function show() {
@@ -93,13 +94,76 @@
             return { focus: d.body.classList.contains('wad-focus'), boxOpacity: cs && cs.opacity, boxVisibility: cs && cs.visibility, legend: legend().display, card: d.getElementById('wad-card').className };
         }
         // Round 6: ?v=v6 checks v6 (default v5); from v6 on, the credit line must show and nothing may cover it.
-        var VER = new URLSearchParams(location.search).get('v') || 'v5', PREV = 'v' + (Number(VER.slice(1)) - 1);
+        var VER = new URLSearchParams(location.search).get('v') || 'v5', PREV = 'v' + (Number(VER.slice(1)) - 1), V7 = Number(VER.slice(1)) >= 7;
         function creditClear(name, el) {
             var c = d.getElementById('wad-osm'); if (VER === 'v5') return;
             var r = c && c.getBoundingClientRect(), e = el && el.getBoundingClientRect();
             check(name + ': credit line shown, nothing over it', !!c && r.height > 0 && /OpenStreetMap/.test(c.textContent) && /CARTO/.test(c.textContent) && (!e || !e.height || e.bottom <= r.top),
                 { credit: r && { top: Math.round(r.top), height: Math.round(r.height), width: Math.round(r.width) }, other: e && { bottom: Math.round(e.bottom) } });
         }
+        // Round 7 (docs/round7-plan.md §4-§7, ?v=v7, phone or ?size=1280x800): the part page, the tap that zooms in, the selection on
+        // the ground, the people block, the fixed laptop card and the number that never covers it. Read from the DOM and the camera.
+        function bdOp() { return Number(getComputedStyle(d.getElementById('wad-backdrop')).opacity); }
+        function inView(el) { var r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < H && r.height > 0; }
+        function paint(id, p) { return w.map.getPaintProperty(id, p); }
+        function selOps() { return [paint('wad-sel-fill', 'fill-opacity'), paint('wad-sel-halo', 'line-opacity'), paint('wad-sel-line', 'line-opacity')]; }
+        function overlap(a, b) { return a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom; }
+        async function partPage() {
+            await goTo('quality');
+            var panel = d.querySelector('#part-lines .wad-photo-text');
+            check('part label "Part 2 of 3"', /^part 2 of 3$/i.test(d.querySelector('#part-lines .wad-part').textContent), d.querySelector('#part-lines .wad-part').textContent);
+            w.scrollBy(0, panel.getBoundingClientRect().top - 0.9 * H); await sleep(300);
+            check('part page, title block top at 90 %: block in view, backdrop below 0.2', inView(panel) && bdOp() < 0.2, { top: Math.round(panel.getBoundingClientRect().top), opacity: bdOp() });
+            w.scrollBy(0, panel.getBoundingClientRect().top - (H - panel.offsetHeight) / 2); await sleep(400);
+            var hit = d.elementFromPoint(W * 0.85, H * 0.75);
+            check('title block in the middle: backdrop at 1, the map canvas takes no clicks', bdOp() > 0.99 && !(hit && hit.closest && hit.closest('#map')), { opacity: bdOp(), hit: hit && (hit.id || hit.className) });
+            await goTo('units');
+            check('next chapter: backdrop at 0, its text in view', bdOp() === 0 && inView(d.querySelector('#units > div')), { opacity: bdOp() });
+            var step = d.getElementById('part-lines'); w.scrollBy(0, step.getBoundingClientRect().top - 0.2 * H); await sleep(400);
+            check('scrolling back up brings the photo back', bdOp() > 0.99, { opacity: bdOp() });
+        }
+        // An area of the chapter whose column point (people: block) is on screen beside the text box and answers a tap, nearest the middle of the free map.
+        function pickIn(ch) {
+            var s = w.wadSets[w.WAD_SET[ch]], best = null, x0 = W > 750 ? 0.42 * W : 20;
+            s.items.forEach(function (it, i) {
+                var p = w.map.project(it.at);
+                if (p.x < x0 || p.y < 40 || p.x > W - 40 || p.y > H - 140) return;
+                if (!w.map.queryRenderedFeatures([p.x, p.y], { layers: w.WAD_CLICK[ch] }).length) return;
+                var dist = Math.hypot(p.x - (x0 + W) / 2, p.y - H / 2);
+                if (!best || dist < best.dist) best = { i: i, p: p, dist: dist, name: it.name };
+            });
+            return best;
+        }
+        async function tapCase(ch) {
+            await goTo(ch);
+            var z0 = w.map.getZoom(), b = pickIn(ch), s = w.wadSets[w.WAD_SET[ch]];
+            if (!b) { check(ch + ': an area to tap', false, null); return; }
+            var p = moveEnd(1500, 15000);   // the chapter's drift is running: the tap stops it
+            w.map.fire('click', { point: b.p, lngLat: w.map.unproject(b.p), originalEvent: { target: w.map.getCanvas() } });
+            await p; await sleep(500);
+            var z = w.map.getZoom(), card = d.getElementById('wad-card'), kr = card.getBoundingClientRect(), sel = w.wadSel, people = ch === 'people';
+            check(ch + ': tap on ' + b.name + ' opened its card', sel && s.items[sel.i].name === b.name, { opened: sel && s.items[sel.i].name });
+            if (!sel) return;
+            if (!people) check(ch + ': the camera zoomed in (above the chapter\'s, at most 10.9)', z > z0 + 0.01 && z <= 10.9 + 1e-6, { chapter: +z0.toFixed(2), now: +z.toFixed(2) });
+            if (W > 750) check(ch + ': laptop card in its fixed place', card.className === 'wad-fixed', card.className);
+            var g = s.items[sel.i].g, ring = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).reduce(function (a, q) { return a.concat(q[0]); }, []), bad = [];
+            var ext = [0, 1].reduce(function (a, k) { return a.concat([ring.reduce(function (m, c) { return c[k] < m[k] ? c : m; }), ring.reduce(function (m, c) { return c[k] > m[k] ? c : m; })]); }, []);
+            if (!people) ext.forEach(function (c) {
+                var q = w.map.project(c), free = W > 750 ? q.x >= 0.4 * W - 2 && q.x <= W && q.y >= 0 && q.y <= H && !overlap({ left: q.x, right: q.x, top: q.y, bottom: q.y }, kr) : q.x >= 0 && q.x <= W && q.y >= 0 && q.y <= kr.top;
+                if (!free) bad.push([Math.round(q.x), Math.round(q.y)]);
+            });
+            if (!people) check(ch + ': the outline\'s corners lie in the free part (' + (W > 750 ? 'beside the text box, outside the card' : 'above the card') + ')', !bad.length, { outside: bad, card: { top: Math.round(kr.top), left: Math.round(kr.left) } });
+            if (!people) check(ch + ': the focus column shows after the glide', paint('wad-colf-' + ch, 'fill-extrusion-opacity') > 0 && paint('wad-col-' + ch, 'fill-extrusion-opacity') === 0, { focus: paint('wad-colf-' + ch, 'fill-extrusion-opacity') });
+            var data = w.map.getSource('wad-sel')._data, ops = selOps();
+            check(ch + ': wad-sel holds the tapped area, its layers shown', data.features.length === 1 && data.features[0].properties.name === b.name && ops[0] > 0 && ops[1] > 0 && ops[2] > 0, { name: data.features[0] && data.features[0].properties.name, ops: ops });
+            if (people) check('people: the picked block in its own layer, the rest at 0.35', JSON.stringify(w.map.getFilter('people-3d-sel')) === JSON.stringify(['==', ['id'], sel.i]) && paint('people-3d', 'fill-extrusion-opacity') === 0.35, { opacity: paint('people-3d', 'fill-extrusion-opacity') });
+            var lab = d.querySelector('.wad-label'), lr = lab.getBoundingClientRect();
+            check(ch + ': the number never covers the card', getComputedStyle(lab).visibility === 'hidden' || lab.style.display === 'none' || !overlap(lr, kr), { label: { top: Math.round(lr.top), left: Math.round(lr.left) } });
+            p = moveEnd(1500, 15000); d.querySelector('#wad-card [data-wad="x"]').click(); await p; await sleep(500);
+            check(ch + ': × flies back to the chapter\'s zoom, the selection fades out', Math.abs(w.map.getZoom() - z0) < 0.05 && selOps().every(function (o) { return o === 0; }), { zoom: +w.map.getZoom().toFixed(2), ops: selOps() });
+            if (people) check('people: after ×, the block layer is whole again', JSON.stringify(w.map.getFilter('people-3d-sel')) === JSON.stringify(w.WAD_NONE) && paint('people-3d', 'fill-extrusion-opacity') === 0.92, {});
+        }
+        async function round7() { await partPage(); await tapCase('broad'); await tapCase('narrow'); await tapCase('people'); }
         async function run() {
             f.src = '../' + VER + '/' + page;
             await new Promise(function (r) { f.addEventListener('load', r, { once: true }); });
@@ -107,6 +171,7 @@
             check('frame size', w.innerWidth === W && w.innerHeight === H, { w: w.innerWidth, h: w.innerHeight });
             check('map and the narrow figures loaded', await until(function () { return w.map && w.map.loaded() && w.wadSets && w.wadSets.narrow; }, 30000), null);
 
+            if (W > 750) { if (V7) await round7(); return sliders(); }   // the laptop size: round 7's cases only
             // 1. The chapter padding, apart: the first map chapter after a photo page (empty legend before), and explore (folded legend before).
             await goTo('why');
             check('why: no legend (one blue area, named in the text)', legend().display === 'none', legend());
@@ -164,7 +229,11 @@
             st = storyState();
             check('×: card closed, text box and legend back', st.card === '' && !st.focus && st.legend !== 'none', st);
 
-            // 3. The slider pages' frames.
+            if (V7) await round7();
+            await sliders();
+        }
+        // 3. The slider pages' frames.
+        async function sliders() {
             for (var pg of ['compare.html', 'compare-dark.html']) {
                 var h = await (await fetch('../' + VER + '/' + pg, { cache: 'no-store' })).text();
                 var srcs = Array.from(h.matchAll(/<iframe[^>]* src="([^"]+)"/g)).map(function (m) { return m[1]; });

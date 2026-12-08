@@ -62,11 +62,16 @@ Round 6, one small map credit line that always stays ("© OpenStreetMap contribu
 https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v6/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v6/dark.html (dark).
 The v5 | v6 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v6/compare.html (light)
 and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v6/compare-dark.html (dark).
+Round 7: the part pages announce themselves ("Part 2 of 3" and the title arrive first, the photo fades in behind them and out again), a tap on an area zooms into it, the picked area shows on the ground in its own colour, and on laptops the card sits in a fixed corner the number never covers (`docs/round7-plan.md`, v2-v6 frozen):
+https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/dark.html (dark).
+The v6 | v7 slider: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/compare.html (light)
+and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v7/compare-dark.html (dark).
 
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
 - `tools/check-round4.mjs` checks round 4 without a browser (areas, coast order, column sizes, chapter layers, compare pages): `node tools/check-round4.mjs v4`.
-- `tools/check-round5.mjs` checks round 5 the same way (round 4's checks on v5, the phone chapter padding, the v4 | v5 frames, the v5 pages' scripts): `node tools/check-round5.mjs v5`; `node tools/check-round5.mjs v6` for round 6 (slider v5 | v6).
+- `tools/check-round5.mjs` checks round 5 the same way (round 4's checks on v5, the phone chapter padding, the v4 | v5 frames, the v5 pages' scripts): `node tools/check-round5.mjs v5`; `node tools/check-round5.mjs v6` for round 6 (slider v5 | v6), `v7` for round 7.
+- `tools/check-round7.mjs` checks round 7 without a browser: the tap fit (incl. bearing 90) and the rebuilt column inside the free screen on a phone and a laptop, and the selection colours (ΔE2000 ≥ 25): `node tools/check-round7.mjs v7`.
 - `tools/layout-check.html` checks the phone layout by reading the page, not looking at it: serve the repository with `node tools/serve.mjs 8777`
-  (127.0.0.1 only), open http://127.0.0.1:8777/tools/layout-check.html in a visible tab (`?page=dark.html` for dark, `&v=v6` for round 6, which also checks the credit line) and read `#out`.
+  (127.0.0.1 only), open http://127.0.0.1:8777/tools/layout-check.html in a visible tab (`?page=dark.html` for dark, `&v=v6` for round 6, which also checks the credit line; `&v=v7` for round 7, with `&size=1280x800` for a laptop) and read `#out`.
