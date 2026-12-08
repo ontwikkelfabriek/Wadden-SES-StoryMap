@@ -399,11 +399,16 @@ function addWaddenLayers(map) {
     if (attrib && window.MutationObserver) new MutationObserver(wadLegendRoom).observe(attrib, { attributes: true, childList: true, subtree: true });
     padView(map);
     // The badge hides while the credits are in view (the last chapter's exit never fires: the page ends first) and returns above them.
+    // In the v3 | v4 slider this page sits in a clipped frame: observe against its own viewport, not the clipped one.
+    function wadFrameRoot() {
+        if (window.top === window) return {};
+        try { new IntersectionObserver(function () {}, { root: document }).disconnect(); return { root: document }; } catch (e) { return {}; }
+    }
     var foot = document.getElementById('footer');
     if (foot && window.IntersectionObserver) new IntersectionObserver(function (e) {
         var c = config.chapters.find(function (c) { return c.id === wadActive; });
         wadSetBadge(e[0].isIntersecting ? null : c && c.badge); setLegend(wadLegendKeys);
-    }).observe(foot);
+    }, wadFrameRoot()).observe(foot);
 
     // Draw project layers under the basemap's place labels, so city names stay readable.
     var labels = (map.getStyle().layers || []).find(function (l) { return l.type === 'symbol'; });

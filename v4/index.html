@@ -383,12 +383,21 @@
                 }
             }
 
+            // Round 4: inside the v3 | v4 slider this page sits in a clipped frame, and an observer with the default root
+            // counts that clip, so steps in the hidden half (the text column) would never enter. In a frame, observe
+            // against this page's own viewport instead (where a browser can't, keep the default).
+            function wadScrollRoot() {
+                if (window.top === window) return null;
+                try { new IntersectionObserver(function () {}, { root: document }).disconnect(); return document; } catch (e) { return null; }
+            }
+
             // Setup scrollama
             scroller
                 .setup({
                     step: '.step',
                     offset: 0.5,
-                    progress: true
+                    progress: true,
+                    root: wadScrollRoot()
                 })
                 .onStepEnter(async response => {
                     var current_chapter = config.chapters.findIndex(chap => chap.id === response.element.id);
