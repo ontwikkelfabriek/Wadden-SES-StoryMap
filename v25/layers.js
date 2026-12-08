@@ -281,7 +281,6 @@ window.legend_none = function () { setLegend([]); };
         '#legend .row{margin-top:3px}#inset-map{display:none}',
         '.step > div{padding:18px 16px !important}.step div{font-size:15.5px !important}',
         '.step > div.wad-pp{margin-top:28vh}', '#legend.wad-leg-under{opacity:.1;pointer-events:none}',   // round 25
-        '.step.wad-photo-step > div{position:sticky !important;top:60px}',
         '.step.wad-photo-step{width:100% !important;margin:0 !important}.step .wad-photo-text{padding:18px 18px 20px}',
         '.step table{font-size:12px}.step th,.step td{padding:3px 5px 3px 0}.step h3{font-size:1.45rem !important}}'
     ].concat(dark ? [
@@ -343,8 +342,8 @@ function calmBasemap(map) {
 function wadChapterPad(H, legendTop) {
     var bottom = legendTop > 0 ? Math.min(Math.round(H * 0.4), Math.max(10, Math.round(H - legendTop + 8))) : 10;
     // Round 25: the subject sits in the top half, under the part bar (60 px): a chapter's box enters from below, so while
-    // its first lines are read the map above it shows what they are about.
-    return { left: 10, right: 10, top: 60, bottom: Math.max(bottom, Math.round(H * 0.5)), legendBottom: bottom };
+    // its first lines are read the map above it shows what they are about (90 px: room for the columns above it).
+    return { left: 10, right: 10, top: 90, bottom: Math.max(bottom, Math.round(H * 0.5)), legendBottom: bottom };
 }
 // Round 25, phones: a long chapter box becomes one card per paragraph (split at <br><br>), with map between them.
 function wadSplitBoxes() {
