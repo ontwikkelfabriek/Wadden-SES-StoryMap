@@ -143,6 +143,8 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://
 
 **Round 43** (9 Dec 2026): the first chart inside the story text, for the user's boss. In the ecological quality chapter the table of three means (land 0.27, water 0.69, sea 0.56) becomes bars on the 0-1 scale of the map, each bar in the colour the map gives that quality, with its source beside it; built from the chapter's own table, so all four languages get it. Light: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v43/ · dark: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v43/dark.html
 
+**Round 44** (9 Dec 2026): the ferries in the Harlingen chapter (the user: choppy, a beam behind them like spaceships, too many, abrupt corners). Now one boat per route seen from the side (a car ferry with a funnel, a low fast boat), bow the way it sails on screen, foam at the stern instead of the beam, a gentle rock; the three leave Harlingen together so the fast boat visibly arrives first; moved every frame (was every other); the routes rounded at the corners. Not a live timetable: one real minute in 0.1 s. Light: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v44/ · dark: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v44/dark.html
+
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
