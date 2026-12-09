@@ -127,6 +127,8 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://
 
 **Round 35, a watchdog for a frozen map.** The freeze also happened far from the ferries. MapLibre draws only from the browser's frame callback; when that stops coming on a phone, or a frame request hangs, the picture stops while the camera moves on. Every 200 ms a watchdog now checks: a hung request is dropped and the map draws at once; if the browser's frame callback has stopped, the watchdog draws the frames itself until it comes back. ?debug shows the age of both (raf, draw) and what the watchdog did. https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v35/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v35/dark.html (dark).
 
+**Round 36, no fade on the map canvas.** The quick fade between Harlingen and its neighbouring chapters faded the map canvas itself; on Android a WebGL canvas whose opacity was animated can stay frozen on screen (Harlingen in view, or grey, while the map moves on). The fade is now a veil over the map; the canvas is never faded. https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v36/ (light) and https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v36/dark.html (dark).
+
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
