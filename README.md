@@ -147,6 +147,8 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://
 
 **Round 44, later the same day:** on laptops and tablets (wider than 750 px) every legend label stays on one line ("Waddenregio naar hoogte (−10 m tot +5 m)" wrapped); the legend box grows to fit. Made in v44 itself, no new version (the user's choice).
 
+**v44, the navigation line** (9 Dec 2026; from now on every change goes into v44 itself, git keeps the versions): on laptops and tablets the green line runs under the row of parts only and reaches a part's circle exactly when that part starts, filling towards the next one as you read; passed parts get a green circle. Phones keep the whole-page line.
+
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.

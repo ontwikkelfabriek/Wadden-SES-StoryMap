@@ -1648,13 +1648,17 @@ function wadNavInit() {
         '#wad-nav .wad-nav-lang{margin-left:auto;font:600 13px/1 var(--sans);padding:7px 6px;border-radius:8px;border:1px solid ' + line + ';background:transparent;color:inherit;cursor:pointer}',
         '#wad-nav .wad-nav-lang option{color:#14232f}#wad-nav .wad-nav-lang + .wad-nav-share{margin-left:8px}',
         '#wad-nav .wad-nav-prog{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:' + acc + '}',
+        // 9 Dec 2026 (the user: the line should reach number 2 when part 2 starts): on laptops and tablets the line runs under
+        // the row of parts only, on a faint track from the first circle to the last; passed parts get a green circle.
+        '#wad-nav .wad-nav-track{position:absolute;bottom:-1px;height:2px;background:' + (dark ? 'rgba(255,255,255,.16)' : 'rgba(20,35,47,.14)') + '}',
+        '#wad-nav a.done .n{border-color:' + acc + ';color:' + acc + '}',
         '#wad-nav .wad-nav-msg{position:absolute;right:10px;top:52px;padding:7px 11px;border-radius:6px;font-size:12.5px;opacity:0;transition:opacity .2s;pointer-events:none;background:' + ink + ';color:' + bg + '}',
         '#wad-nav .wad-nav-msg.show{opacity:1}',
         '#wad-nav-scrim{position:fixed;inset:0;z-index:9;background:rgba(0,0,0,.32);opacity:0;pointer-events:none;transition:opacity .2s}',
         '.wad-nav-open #wad-nav-scrim{opacity:1;pointer-events:auto}',
         '.wad-nav-on #wad-badge{top:58px}',
         '@media (max-width:750px){',
-        '#wad-nav{height:52px;padding:0 8px 0 6px}',
+        '#wad-nav{height:52px;padding:0 8px 0 6px}#wad-nav .wad-nav-track{display:none}',
         '#wad-nav .wad-nav-cur{display:flex;align-items:center;gap:10px;padding:6px 10px;text-align:left;min-width:0;flex:1}',
         '#wad-nav .wad-nav-cur .t{display:flex;flex-direction:column;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
         '#wad-nav .wad-nav-cur .t small{font:600 10.5px/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:' + soft + '}',
@@ -1691,7 +1695,7 @@ function wadNavInit() {
         // Round 27: the language switch.
         (typeof WAD_LANGS !== 'undefined' ? '<select class="wad-nav-lang" aria-label="Language">' + WAD_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === WAD_LANG ? ' selected' : '') + '>' + l[0].toUpperCase() + '</option>'; }).join('') + '</select>' : '') +
         '<button class="wad-nav-share" title="Copy a link to this chapter" aria-label="Share this chapter">' + WAD_SHARE_SVG + '<span>Share</span></button>' +
-        '<div class="wad-nav-prog"></div><div class="wad-nav-msg" role="status"></div>';
+        '<div class="wad-nav-track"></div><div class="wad-nav-prog"></div><div class="wad-nav-msg" role="status"></div>';
     document.body.appendChild(nav);
     var head = document.getElementById('header');
     if (head) {
@@ -1716,17 +1720,32 @@ function wadNavInit() {
         if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say('Link to this chapter copied'); }, function () { say(url); });
         else say(url);
     });
-    var prog = nav.querySelector('.wad-nav-prog'), raf = 0;
+    var prog = nav.querySelector('.wad-nav-prog'), track = nav.querySelector('.wad-nav-track'), raf = 0;
     var tick = function () {
         raf = 0;
         var h = document.getElementById('header'), on = !h || h.getBoundingClientRect().bottom < 60;
         document.body.classList.toggle('wad-nav-on', on);
         if (!on) wadNavOpen(false);
-        var max = document.documentElement.scrollHeight - window.innerHeight;
-        prog.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+        // Where each part starts: its first step's top at the middle of the screen (where Scrollama makes it the active step).
+        var y = window.scrollY, ss = parts.map(function (p) { var e = document.getElementById(p[0]); return e ? e.getBoundingClientRect().top + y - window.innerHeight * 0.5 : Infinity; });
+        var cur = -1; ss.forEach(function (v, k) { if (y >= v) cur = k; });
+        nav.querySelectorAll('.wad-nav-list a').forEach(function (a, k) { a.classList.toggle('done', k < cur); });
+        if (window.innerWidth > 750) {   // laptops and tablets: the line reaches a part's circle when that part starts
+            var nr = nav.getBoundingClientRect(), xs = [].slice.call(nav.querySelectorAll('.wad-nav-list a .n')).map(function (n) { var r = n.getBoundingClientRect(); return r.left + r.width / 2 - nr.left; });
+            if (xs.length === ss.length && xs.length > 1) {
+                var x = xs[0];
+                if (cur >= 0) x = cur + 1 < xs.length ? xs[cur] + Math.min(1, (y - ss[cur]) / Math.max(1, ss[cur + 1] - ss[cur])) * (xs[cur + 1] - xs[cur]) : xs[cur];
+                track.style.left = prog.style.left = xs[0] + 'px'; track.style.width = (xs[xs.length - 1] - xs[0]) + 'px';
+                prog.style.width = Math.max(0, x - xs[0]) + 'px';
+                return;
+            }
+        }
+        var max = document.documentElement.scrollHeight - window.innerHeight;   // phones: the whole page, as before
+        prog.style.left = '0'; prog.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
     };
     window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
     window.addEventListener('resize', tick); tick();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick);   // the circles move once the fonts are in
     wadNavCentre(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wadNavCentre);
     window.addEventListener('resize', wadNavCentre); window.addEventListener('load', wadNavCentre);
     var id = decodeURIComponent((location.hash || '').slice(1));   // read before wadNavMark rewrites the address
