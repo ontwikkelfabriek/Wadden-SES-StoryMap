@@ -731,7 +731,7 @@ function wadTrace(map) {
     };
     var where = function () {
         return ((new Error()).stack || '').split('\n').slice(3, 8).map(function (l) {
-            return l.trim().replace(/^at /, '').replace(/\(?https?:\/\/\S*\/([^\/:\s?]+)(\?[^:\s]*)?:(\d+):\d+\)?/, '$1:$3').replace(/maplibre-gl\.js/, 'ml');
+            return l.trim().replace(/^at /, '').replace(/\(?https?:\/\/\S*\/([^\/:\s?]*)(\?[^:\s]*)?:(\d+):\d+\)?/, function (x, fn, q, ln) { return (fn || 'page') + ':' + ln; }).replace(/maplibre-gl\.js/, 'ml');
         }).join(' < ').slice(0, 150);
     };
     var cb = map._renderFrameCallback, rq = map._requestRenderFrame, cq = map._cancelRenderFrame;
