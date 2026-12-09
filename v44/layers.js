@@ -1619,6 +1619,7 @@ function wadNavMark(id) {
     WAD_NAV_PARTS.forEach(function (p, k) { if (ids.indexOf(p[0]) <= i) cur = k; });
     document.querySelectorAll('#wad-nav [data-go]').forEach(function (a, k) { a.classList.toggle('on', k === cur); a.setAttribute('aria-current', k === cur ? 'step' : 'false'); });
     var p = WAD_NAV_PARTS[cur], b = document.querySelector('#wad-nav .wad-nav-cur .t');
+    if (window.wadNavTick) requestAnimationFrame(window.wadNavTick);   // the current part's bold name moves the circles a little
     if (b) b.innerHTML = (/\d/.test(p[1]) ? '<small>Part ' + p[1] + ' of 3</small>' : '') + p[2];
     if (i >= 0 && history.replaceState) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])place=[^&]*&?/, '$1').replace(/[?&]$/, '') + (i === 0 ? '' : '#' + id));   // a full path: the page's <base href="../"> would turn a bare '#id' into the root page
 }
@@ -1744,7 +1745,7 @@ function wadNavInit() {
         prog.style.left = '0'; prog.style.width = (max > 0 ? Math.min(100, y / max * 100) : 0) + '%';
     };
     window.addEventListener('scroll', function () { if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
-    window.addEventListener('resize', tick); tick();
+    window.addEventListener('resize', tick); tick(); window.wadNavTick = tick;
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(tick);   // the circles move once the fonts are in
     wadNavCentre(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(wadNavCentre);
     window.addEventListener('resize', wadNavCentre); window.addEventListener('load', wadNavCentre);
