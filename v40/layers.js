@@ -723,7 +723,7 @@ function wadWatchdog(map) {
 // and the old one booked its next frame anyway); the stop then cancels one chain and the other fails. The trace keeps the
 // last 12 camera events (flights started, stops, step changes, touches, resizes) with where they came from; a second
 // chain raises a red alarm the moment it starts, and the first red alarm freezes a copy of the trace in the box.
-var wadTraceLog = [], wadTraceKept = null, wadPend = {}, wadInFrame = 0;
+var wadTraceLog = [], wadTraceKept = null, wadPend = {}, wadInFrame = 0, wadChainAt = -1e9;
 function wadTrace(map) {
     var add = function (t) {
         var n = performance.now();
@@ -731,7 +731,7 @@ function wadTrace(map) {
     };
     var where = function () {
         return ((new Error()).stack || '').split('\n').slice(3, 8).map(function (l) {
-            return l.trim().replace(/^at /, '').replace(/\(?https?:\/\/\S*\/([^\/:\s]+):(\d+):\d+\)?/, '$1:$2').replace(/maplibre-gl\.js/, 'ml');
+            return l.trim().replace(/^at /, '').replace(/\(?https?:\/\/\S*\/([^\/:\s?]+)(\?[^:\s]*)?:(\d+):\d+\)?/, '$1:$3').replace(/maplibre-gl\.js/, 'ml');
         }).join(' < ').slice(0, 150);
     };
     var cb = map._renderFrameCallback, rq = map._requestRenderFrame, cq = map._cancelRenderFrame;
@@ -742,7 +742,8 @@ function wadTrace(map) {
         var id = rq.call(this, function (t) { delete wadPend[id]; return fn(t); });
         wadPend[id] = 1;
         var n = Object.keys(wadPend).length;
-        if (n > 1) { add('2nd chain! ' + where()); wadDbg('error: two flight frame chains (' + n + ') ' + where().slice(0, 90)); }
+        if (n > 1 && performance.now() - wadChainAt > 2000) { add('2nd chain! ' + where()); wadDbg('error: two flight frame chains (' + n + ') ' + where().slice(0, 90)); }
+        if (n > 1) wadChainAt = performance.now();   // one alarm per run of two chains, not one per frame
         return id;
     };
     map._cancelRenderFrame = function (id) { delete wadPend[id]; return cq.call(this, id); };
