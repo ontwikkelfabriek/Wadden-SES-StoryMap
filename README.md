@@ -141,6 +141,8 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://
 
 **Round 42** (9 Dec 2026): the user's phone (v41 ?debug) showed what started the two frame chains: a touch made the same chapter enter again mid-flight, the new flight stopped the old one, and the old flight's end started the slow turn inside that stop. The turn now belongs to its own move, starts only after the flight has really ended and never on top of another movement; a chapter that is still flying in doesn't start again; the debug box says CAUGHT (orange, no error) or ERROR (red). Light: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v42/ · dark: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v42/dark.html
 
+**Round 43** (9 Dec 2026): the first chart inside the story text, for the user's boss. In the ecological quality chapter the table of three means (land 0.27, water 0.69, sea 0.56) becomes bars on the 0-1 scale of the map, each bar in the colour the map gives that quality, with its source beside it; built from the chapter's own table, so all four languages get it. Light: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v43/ · dark: https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v43/dark.html
+
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.
