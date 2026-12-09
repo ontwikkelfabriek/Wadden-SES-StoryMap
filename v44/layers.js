@@ -268,6 +268,8 @@ window.legend_none = function () { setLegend([]); };
         '#legend{position:fixed;right:12px;bottom:34px;z-index:6;background:#fff;color:#333;border-radius:6px;padding:10px 12px;',
         'font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25);max-width:270px;max-height:45vh;overflow:auto}',
         '#legend:empty{display:none}',
+        // Round 45 (the user, 9 Dec 2026): on laptops and tablets every legend label on one line; the box grows to fit it.
+        '@media (min-width:751px){#legend{max-width:calc(100vw - 80px)}#legend .row > span:not(.sw){white-space:nowrap}}',
         // Map credits as a small (i) button in the bottom-right corner, opened with a click (7 Dec): the open credits line ran over the legend.
         '.maplibregl-ctrl-bottom-right{position:fixed;z-index:7}',
         '.maplibregl-ctrl-bottom-right .maplibregl-ctrl-attrib{margin:0 8px 20px 0;font-size:11px}',
