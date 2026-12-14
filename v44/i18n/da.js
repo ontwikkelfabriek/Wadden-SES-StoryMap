@@ -36,20 +36,20 @@ var WAD_T = {
             html: 'Til søs er der ingen kommuner, så afgrænsningerne bruger i stedet havzoner fra Marine Regions: søterritoriet ud til <b><a class="wad-act" data-flash="nm12-line" data-dim="nm24-line nm24-fill">12 sømil</a></b> (22 km) fra kysten og den tilstødende zone ud til <b><a class="wad-act" data-flash="nm24-line" data-dim="nm12-line nm12-fill">24 sømil</a></b> (44 km).<br><br>' +
                 'Den smalle afgrænsning bruger en tredje, økologisk linje til søs: selve Vadehavet, som kommer senere i fortællingen.' },
         'part-people': { part: 'Del 3 af 3', title: 'Tre måder at trække linjen',
-            lead: 'Fra den regionale økonomi til kystsamfundene: tre afgrænsninger af Vadehavet som socialøkologisk system.' },
-        broad: { tag: 'Afgrænsning 1 af 3', title: 'Bred: den regionale skala',
+            lead: 'Fra den brede region til kystsamfundene: tre afgrænsninger af Vadehavet som socialøkologisk system.' },
+        broad: { tag: 'Afgrænsning 1 af 3', title: 'Bred: klimaforandringernes skala',
             html: '<b>Land:</b> 4 nederlandske provinser (Groningen, Fryslân, Noord-Holland, Flevoland), 18 tyske Kreise og 4 danske kommuner. <b>Hav:</b> ud til 24 sømil.<br><br>' +
-                'Den brede afgrænsning omfatter de regionale økonomier omkring Vadehavet, herunder <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> og, via provinsen Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Tryk på en region for at zoome ind og se dens tal.' +
+                'Den brede afgrænsning omfatter hele provinser og Kreise, herunder <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> og, via provinsen Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Den er særlig relevant for beslutninger om havstigning og klimaforandringer og for at udforske deres virkninger og forvaltning, som rækker langt ind i landet. Tryk på en region for at zoome ind og se dens tal.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² i alt</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² hav</div></div>' },
         'broad-nh': { tag: 'Bred · Tæt på', title: 'Helt ned til Amsterdam',
             html: 'Fordi den brede afgrænsning tager hele provinser med, rækker den langt ud over kysten: Hele Noord-Holland og Flevoland er med, helt ned til Amsterdam.' },
-        'default': { tag: 'Afgrænsning 2 af 3', title: 'Standard: ét statistisk niveau',
+        'default': { tag: 'Afgrænsning 2 af 3', title: 'Standard: den regionale skala',
             html: '<b>Land:</b> 6 nederlandske COROP-regioner (<a class="wad-act" data-fly="4.85,52.85,8.9">Kop van Noord-Holland</a>, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), de samme 18 tyske Kreise og 4 danske kommuner. <b>Hav:</b> ud til 12 sømil.<br><br>' +
-                'COROP-regioner og Kreise ligger begge på niveauet NUTS 3, så den nederlandske og den tyske del er bygget op på samme statistiske niveau.' +
+                'COROP-regioner og Kreise ligger begge på niveauet NUTS 3, så den nederlandske og den tyske del er bygget op på samme statistiske niveau. Standardafgrænsningen er relevant for den regionale økonomi og den regionale forvaltning.' +
                 '<div class="wad-stats"><div><b>47,667</b>km² i alt</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² hav</div></div>' },
         narrow: { tag: 'Afgrænsning 3 af 3', title: 'Smal: kystsamfundene',
             html: '<b>Land:</b> kun kystkommuner efter kysttypologien fra Eurostat: En kommune er en kystkommune, hvis den grænser op til kystlinjen eller har mindst halvdelen af sit areal inden for 10 km af den. Det giver 15 nederlandske, 310 tyske og 4 danske kommuner; tyske kommuner er meget mindre end nederlandske. <b>Hav:</b> <a class="wad-act" data-flash="baptist-line" data-dim="coast10-line">selve Vadehavet</a>, som kortlagt af Baptist et al. (2019).<br><br>' +
-                'Den smalle afgrænsning omfatter de samfund, der er i direkte kontakt med Vadehavet. Tryk på en kommune for at zoome ind og se dens tal.' +
+                'Den smalle afgrænsning omfatter de samfund, der er i direkte kontakt med Vadehavet: Den står for socialkulturel identitet og havets direkte indflydelse. Tryk på en kommune for at zoome ind og se dens tal.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² i alt</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² hav</div></div>' },
         flats: { tag: 'Smal · Til søs', title: 'Selve Vadehavet',
             html: 'Til søs tager den smalle afgrænsning hverken 12 eller 24 sømil, kun selve Vadehavet (<b>7.902 km²</b>): vadeflader, tidevandsrender og strandenge mellem øerne og fastlandet, her mellem Terschelling og Ameland.<br><br>' +
@@ -70,7 +70,7 @@ var WAD_T = {
                 '<tr><td style="color:#CC79A7"><b>Bred</b></td><td>Provinser / Kreise / kommuner</td><td>24 sm</td><td>65,304</td></tr>' +
                 '<tr><td style="color:#0072B2"><b>Standard</b></td><td>COROP-regioner / Kreise / kommuner</td><td>12 sm</td><td>47,667</td></tr>' +
                 '<tr><td style="color:#D55E00"><b>Smal</b></td><td>Kystkommuner i alle tre lande</td><td>Vadehavet</td><td>23,614</td></tr></table>' +
-                'Hvilken linje man bruger, afhænger af spørgsmålet: den brede til den regionale økonomi og forvaltning, standarden til de fleste sammenligninger, den smalle til samfund, der lever direkte ved Vadehavet.' },
+                'Hvilken linje man bruger, afhænger af spørgsmålet: den brede til beslutninger om havstigning og klimaforandringer, standarden til den regionale økonomi og forvaltning, den smalle til socialkulturel identitet og havets direkte indflydelse.' },
         explore: { tag: '6 · Din tur', title: 'Udforsk selv kortet',
             html: 'Træk for at flytte kortet; hold Ctrl (⌘ på en Mac) nede, og scroll for at zoome. Klik på en blok for at se, hvor mange der bor der, eller på et andet sted for at se, hvilke afgrænsninger det ligger i. Med signaturforklaringen slår du lagene til og fra.<br><br>' +
                 'På en telefon flytter du kortet med to fingre.' +
@@ -90,7 +90,6 @@ var WAD_T = {
                 ['Havzoner', 'Marine Regions'],
                 ['Vadehavsområdet', 'Baptist et al. (2019), Mendeley Data'],
                 ['Vadehavsregionen efter højde', 'Projektdata'],
-                ['Økologisk kvalitet', 'GLOBIO (MSA, land); vandrammedirektivet (WISE, EEA; kystvande og overgangsvande); OSPAR (hav)'],
                 ['Arealer', 'Målt i ETRS89 / UTM zone 32N']
             ]],
             ['Fotos', ['hero', 'landscape', 'lines', 'people'].map(function (k) {
@@ -235,7 +234,7 @@ var WAD_T = {
         'Introduction': 'Indledning',
         'A sea shaped by people': 'Et hav formet af mennesker',
         'Landscape': 'Landskab',
-        'Height and ecological quality': 'Højde og økologisk kvalitet',
+        'The region by height': 'Regionen efter højde',
         'Lines': 'Linjer',
         'Units on land, zones at sea': 'Enheder på land, zoner til søs',
         'Three definitions': 'Tre afgrænsninger',

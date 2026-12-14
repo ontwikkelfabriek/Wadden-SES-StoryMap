@@ -149,6 +149,8 @@ https://ontwikkelfabriek.github.io/Wadden-SES-StoryMap/v27/ (light) and https://
 
 **v44, the navigation line** (9 Dec 2026; from now on every change goes into v44 itself, git keeps the versions): on laptops and tablets the green line runs under the row of parts only and reaches a part's circle exactly when that part starts, filling towards the next one as you read; passed parts get a green circle. Phones keep the whole-page line.
 
+
+**v44, Frans's comments** (14 Dec 2026, as in Monzer's bd01945 of 9 Dec): the ecological quality chapter is gone (it does not belong in the boundary story; its image is no longer fetched, its source and credit rows are removed), and the definition titles follow the rationale: "Broad: the climate change scale", "Default: the regional scale". Each definition now says what it is most relevant for (broad: sea-level rise and climate change; default: the regional economy and governance; narrow: social-cultural identity and the direct influence of the sea), also in the comparison chapter and in Dutch, German and Danish. v44 keeps its own order, broad to narrow, because the narrow definition leads into the tidal flats, the people and Harlingen.
 - Photos are compressed copies in `data/photos/` (1600 px), each credited and linked to its own licence in the footer.
 - `tools/shoot.mjs` screenshots every chapter at laptop and phone size in headless Chrome (Node 22+):
   `node tools/shoot.mjs <folder> tmp/<name>`. It serves the folder itself, so two versions render under the same conditions.

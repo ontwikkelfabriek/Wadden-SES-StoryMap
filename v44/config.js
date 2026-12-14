@@ -156,7 +156,6 @@ var config = {
             ['Maritime zones', "<a href=\"https://www.marineregions.org/\" target=\"_blank\" rel=\"noopener\">Marine Regions</a>: territorial seas (12 nautical miles) and contiguous zones (24)"],
             ['Wadden Sea area', "Baptist et al. (2019), <a href=\"https://data.mendeley.com/\" target=\"_blank\" rel=\"noopener\">Mendeley Data</a>"],
             ['Wadden Sea Region by height', 'Project data of the Wadden Sea SES Portal (University of Groningen): land and sea between 10 m below and 5 m above sea level'],
-            ['Ecological quality', "<a href=\"https://www.globio.info/\" target=\"_blank\" rel=\"noopener\">GLOBIO</a> (MSA, land); Water Framework Directive (<a href=\"https://water.europa.eu/freshwater\" target=\"_blank\" rel=\"noopener\">WISE</a>, EEA; coastal and transitional water); <a href=\"https://www.ospar.org/\" target=\"_blank\" rel=\"noopener\">OSPAR</a> (sea)"],
             ['Areas', 'Measured in ETRS89 / UTM zone 32N']
         ]],
         ['Photos', [PHOTOS.hero, PHOTOS.landscape, PHOTOS.lines, PHOTOS.people].map(function (p) {
@@ -203,18 +202,6 @@ var config = {
             html: 'Our starting point is the Wadden Sea Region defined by height: all land and sea between 10 metres below and 5 metres above sea level along the coast. It covers <b>36,753 km²</b>, with the tidal flats, the islands, the salt marshes, the low-lying coastal polders and the shallow sea in front of the islands.<br><br>' +
                 'This is the <b>physical-geographical core</b> of the Wadden Sea: on land it takes in the low-lying areas where the sea or the coast used to be, shaped by the sea over a long history. The line follows the landscape, not administration. It is the reference that the three SES definitions are compared with.'
         }),
-        chapter({
-            id: 'quality', legend: 'quality', location: CAM.quality, drift: 8,
-            layers: [['eq-raster', 0.95], ['wsr-line', 1]],
-            title: 'Ecological quality of the region',
-            tag: '2 · The reference',
-            html: 'Inside the Wadden Sea Region we mapped <b>ecological quality</b> for every 100 m cell, from 0 (degraded) to 1 (intact, as nature without human pressure). There is no single source for land, water and sea, so each domain uses its own:' +
-                '<table><tr><th>Domain</th><th>Source</th><th>Mean</th></tr>' +
-                '<tr><td>Land</td><td>GLOBIO mean species abundance (MSA)</td><td>0.27</td></tr>' +
-                '<tr><td>Water</td><td>WFD ecological status</td><td>0.69</td></tr>' +
-                '<tr><td>Sea</td><td>OSPAR assessments</td><td>0.56</td></tr></table>' +
-                'Quality is low on the farmland of the mainland and high on the islands, the salt marshes and in the Wadden Sea itself. This map is one of the three ingredients of the Nature Points of the region.'
-        }),
         photoPage({ id: 'part-lines', photo: 'lines', part: 'Part 2 of 3', title: 'Lines on land and at sea',
             lead: 'Dikes, harbours and municipal borders: the building blocks people use to draw the Wadden Sea on a map.',
             location: CAM.units }),
@@ -239,15 +226,15 @@ var config = {
                 'The narrow definition uses a third, ecological line at sea: the Wadden Sea itself, which comes later in the story.'
         }),
         photoPage({ id: 'part-people', photo: 'people', part: 'Part 3 of 3', title: 'Three ways to draw the line',
-            lead: 'From the regional economy to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
+            lead: 'From the wider region to the coastal communities: three definitions of the Wadden Sea as a social-ecological system.',
             location: CAM.broad }),
         chapter({
             id: 'broad', legend: 'broad', location: CAM.broad, badge: 'broad',
             layers: [['units-broader-fill', 0.85], ['units-broader-line', 1], ['nm24-fill', 0.3], ['nm12-fill', 0.15], ['ses-broader', 1], ['wad-col-broad', 1], ['wad-colf-broad', 1]],
-            title: 'Broad: the regional scale',
+            title: 'Broad: the climate change scale',
             tag: 'Definition 1 of 3', tagColor: '#CC79A7',
             html: '<b>Land:</b> 4 Dutch provinces (Groningen, Fryslân, Noord-Holland, Flevoland), 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 24 nautical miles.<br><br>' +
-                'The broad definition takes in the regional economies around the Wadden Sea, including <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> and, through the province of Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Tap a region to zoom in and see its figures.' +
+                'The broad definition takes in whole provinces and Kreise, including <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> and, through the province of Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. It is particularly relevant for decision making on sea-level rise and climate change, and for exploring their impacts and governance, which reach far inland. Tap a region to zoom in and see its figures.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² in total</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² sea</div></div>'
         }),
         chapter({
@@ -261,10 +248,10 @@ var config = {
         chapter({
             id: 'default', legend: 'default', location: CAM.def, badge: 'def',
             layers: [['units-default-fill', 0.85], ['units-default-line', 1], ['nm12-fill', 0.28], ['ses-default', 1], ['ses-broader', 0.35], ['wad-col-default', 1], ['wad-colf-default', 1]],
-            title: 'Default: one statistical level',
+            title: 'Default: the regional scale',
             tag: 'Definition 2 of 3', tagColor: '#0072B2',
             html: '<b>Land:</b> 6 Dutch COROP regions (<a class="wad-act" data-fly="4.85,52.85,8.9">Kop van Noord-Holland</a>, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), the same 18 German Kreise and 4 Danish municipalities. <b>Sea:</b> up to 12 nautical miles.<br><br>' +
-                'COROP regions and Kreise are both NUTS 3 regions, so the Dutch and German parts are built at the same statistical level.' +
+                'COROP regions and Kreise are both NUTS 3 regions, so the Dutch and German parts are built at the same statistical level. The default definition is relevant for the regional economy and regional governance.' +
                 '<div class="wad-stats"><div><b>47,667</b>km² in total</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² sea</div></div>'
         }),
         chapter({
@@ -273,7 +260,7 @@ var config = {
             title: 'Narrow: the coastal communities',
             tag: 'Definition 3 of 3', tagColor: '#D55E00',
             html: '<b>Land:</b> only coastal municipalities, following the Eurostat coastal typology: a municipality is coastal if it borders the coastline or has at least half of its area within 10 km of it. That gives 15 Dutch, 310 German and 4 Danish municipalities; German municipalities are much smaller than Dutch ones. <b>Sea:</b> <a class="wad-act" data-flash="baptist-line" data-dim="coast10-line">the Wadden Sea itself</a>, as mapped by Baptist et al. (2019).<br><br>' +
-                'The narrow definition covers the communities in direct contact with the Wadden Sea. Tap a municipality to zoom in and see its figures.' +
+                'The narrow definition covers the communities in direct contact with the Wadden Sea: it stands for social-cultural identity and the direct influence of the sea. Tap a municipality to zoom in and see its figures.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² in total</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² sea</div></div>'
         }),
         chapter({
@@ -320,7 +307,7 @@ var config = {
                 '<tr><td style="color:#CC79A7"><b>Broad</b></td><td>Provinces / Kreise / Municipalities</td><td>24 NM</td><td>65,304</td></tr>' +
                 '<tr><td style="color:#0072B2"><b>Default</b></td><td>COROP regions / Kreise / Municipalities</td><td>12 NM</td><td>47,667</td></tr>' +
                 '<tr><td style="color:#D55E00"><b>Narrow</b></td><td>Coastal municipalities in all three</td><td>Wadden Sea</td><td>23,614</td></tr></table>' +
-                'Which line to use depends on the question: the broad one for the regional economy and governance, the default one for most comparisons, the narrow one for communities that live directly on the Wadden Sea.'
+                'Which line to use depends on the question: the broad one for decision making on sea-level rise and climate change, the default one for the regional economy and regional governance, the narrow one for social-cultural identity and the direct influence of the sea.'
         }),
         chapter({
             // Round 3: the map unlocks here (wadMove in layers.js); the legend switches the layers on and off.

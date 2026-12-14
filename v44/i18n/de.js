@@ -36,20 +36,20 @@ var WAD_T = {
             html: 'Auf See gibt es keine Gemeinden, daher nutzen die Abgrenzungen dort Meereszonen von Marine Regions: das Küstenmeer bis <b><a class="wad-act" data-flash="nm12-line" data-dim="nm24-line nm24-fill">12 Seemeilen</a></b> (22 km) vor der Küste und die Anschlusszone bis <b><a class="wad-act" data-flash="nm24-line" data-dim="nm12-line nm12-fill">24 Seemeilen</a></b> (44 km).<br><br>' +
                 'Die enge Abgrenzung nutzt auf See eine dritte, ökologische Linie: das Wattenmeer selbst, das später in der Geschichte folgt.' },
         'part-people': { part: 'Teil 3 von 3', title: 'Drei Wege, die Linie zu ziehen',
-            lead: 'Von der regionalen Wirtschaft bis zu den Küstengemeinden: drei Abgrenzungen des Wattenmeers als sozial-ökologisches System.' },
-        broad: { tag: 'Abgrenzung 1 von 3', title: 'Weit: die regionale Ebene',
+            lead: 'Von der weiten Region bis zu den Küstengemeinden: drei Abgrenzungen des Wattenmeers als sozial-ökologisches System.' },
+        broad: { tag: 'Abgrenzung 1 von 3', title: 'Weit: die Ebene des Klimawandels',
             html: '<b>Land:</b> 4 niederländische Provinzen (Groningen, Fryslân, Noord-Holland, Flevoland), 18 deutsche Kreise und 4 dänische Kommunen. <b>Meer:</b> bis 24 Seemeilen.<br><br>' +
-                'Die weite Abgrenzung umfasst die regionalen Wirtschaftsräume rund um das Wattenmeer, darunter <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> und, über die Provinz Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Tippen Sie auf eine Region, um hineinzuzoomen und ihre Zahlen zu sehen.' +
+                'Die weite Abgrenzung umfasst ganze Provinzen und Kreise, darunter <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> und, über die Provinz Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Sie ist besonders relevant für Entscheidungen über Meeresspiegelanstieg und Klimawandel und für die Erkundung ihrer Folgen und ihrer Steuerung, die weit ins Binnenland reichen. Tippen Sie auf eine Region, um hineinzuzoomen und ihre Zahlen zu sehen.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² insgesamt</div><div><b>29,010</b>km² Land</div><div><b>36,294</b>km² Meer</div></div>' },
         'broad-nh': { tag: 'Weit · Nahaufnahme', title: 'Bis nach Amsterdam',
             html: 'Weil die weite Abgrenzung ganze Provinzen nimmt, reicht sie weit über die Küste hinaus: Ganz Noord-Holland und Flevoland gehören dazu, bis nach Amsterdam.' },
-        'default': { tag: 'Abgrenzung 2 von 3', title: 'Standard: eine statistische Ebene',
+        'default': { tag: 'Abgrenzung 2 von 3', title: 'Standard: die regionale Ebene',
             html: '<b>Land:</b> 6 niederländische COROP-Regionen (<a class="wad-act" data-fly="4.85,52.85,8.9">Kop van Noord-Holland</a>, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), dieselben 18 deutschen Kreise und 4 dänischen Kommunen. <b>Meer:</b> bis 12 Seemeilen.<br><br>' +
-                'COROP-Regionen und Kreise liegen beide auf der Ebene NUTS 3, sodass der niederländische und der deutsche Teil auf derselben statistischen Ebene aufgebaut sind.' +
+                'COROP-Regionen und Kreise liegen beide auf der Ebene NUTS 3, sodass der niederländische und der deutsche Teil auf derselben statistischen Ebene aufgebaut sind. Die Standardabgrenzung ist relevant für die regionale Wirtschaft und die regionale Verwaltung.' +
                 '<div class="wad-stats"><div><b>47,667</b>km² insgesamt</div><div><b>24,875</b>km² Land</div><div><b>22,792</b>km² Meer</div></div>' },
         narrow: { tag: 'Abgrenzung 3 von 3', title: 'Eng: die Küstengemeinden',
             html: '<b>Land:</b> nur Küstengemeinden nach der Küstentypologie von Eurostat: Eine Gemeinde gilt als Küstengemeinde, wenn sie an die Küstenlinie grenzt oder mindestens die Hälfte ihrer Fläche innerhalb von 10 km davon liegt. Das ergibt 15 niederländische, 310 deutsche und 4 dänische Gemeinden; deutsche Gemeinden sind viel kleiner als niederländische. <b>Meer:</b> <a class="wad-act" data-flash="baptist-line" data-dim="coast10-line">das Wattenmeer selbst</a>, wie von Baptist et al. (2019) kartiert.<br><br>' +
-                'Die enge Abgrenzung umfasst die Gemeinschaften, die in direktem Kontakt mit dem Wattenmeer stehen. Tippen Sie auf eine Gemeinde, um hineinzuzoomen und ihre Zahlen zu sehen.' +
+                'Die enge Abgrenzung umfasst die Gemeinschaften, die in direktem Kontakt mit dem Wattenmeer stehen: Sie steht für sozial-kulturelle Identität und den direkten Einfluss des Meeres. Tippen Sie auf eine Gemeinde, um hineinzuzoomen und ihre Zahlen zu sehen.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² insgesamt</div><div><b>15,712</b>km² Land</div><div><b>7,902</b>km² Meer</div></div>' },
         flats: { tag: 'Eng · Auf See', title: 'Das Wattenmeer selbst',
             html: 'Auf See nimmt die enge Abgrenzung weder 12 noch 24 Seemeilen, sondern nur das Wattenmeer selbst (<b>7.902 km²</b>): die Wattflächen, Priele und Salzwiesen zwischen den Inseln und dem Festland, hier zwischen Terschelling und Ameland.<br><br>' +
@@ -70,7 +70,7 @@ var WAD_T = {
                 '<tr><td style="color:#CC79A7"><b>Weit</b></td><td>Provinzen / Kreise / Kommunen</td><td>24 sm</td><td>65,304</td></tr>' +
                 '<tr><td style="color:#0072B2"><b>Standard</b></td><td>COROP-Regionen / Kreise / Kommunen</td><td>12 sm</td><td>47,667</td></tr>' +
                 '<tr><td style="color:#D55E00"><b>Eng</b></td><td>Küstengemeinden in allen drei Ländern</td><td>Wattenmeer</td><td>23,614</td></tr></table>' +
-                'Welche Linie man nimmt, hängt von der Frage ab: die weite für regionale Wirtschaft und Verwaltung, die Standardlinie für die meisten Vergleiche, die enge für Gemeinschaften, die direkt am Wattenmeer leben.' },
+                'Welche Linie man nimmt, hängt von der Frage ab: die weite für Entscheidungen über Meeresspiegelanstieg und Klimawandel, die Standardlinie für regionale Wirtschaft und Verwaltung, die enge für sozial-kulturelle Identität und den direkten Einfluss des Meeres.' },
         explore: { tag: '6 · Sie sind dran', title: 'Erkunden Sie die Karte selbst',
             html: 'Ziehen Sie, um die Karte zu verschieben; halten Sie Strg (⌘ auf dem Mac) gedrückt und scrollen Sie, um zu zoomen. Klicken Sie auf einen Block für die Menschen, die dort leben, oder auf eine andere Stelle, um zu sehen, in welchen Abgrenzungen sie liegt. Die Legende schaltet die Ebenen ein und aus.<br><br>' +
                 'Auf dem Smartphone verschieben Sie die Karte mit zwei Fingern.' +
@@ -90,7 +90,6 @@ var WAD_T = {
                 ['Meereszonen', 'Marine Regions'],
                 ['Wattenmeergebiet', 'Baptist et al. (2019), Mendeley Data'],
                 ['Wattenmeerregion nach Höhe', 'Projektdaten'],
-                ['Ökologische Qualität', 'GLOBIO (MSA, Land); Wasserrahmenrichtlinie (WISE, EUA; Küsten- und Übergangsgewässer); OSPAR (Meer)'],
                 ['Flächen', 'Gemessen in ETRS89 / UTM-Zone 32N']
             ]],
             ['Fotos', ['hero', 'landscape', 'lines', 'people'].map(function (k) {
@@ -235,7 +234,7 @@ var WAD_T = {
         'Introduction': 'Einleitung',
         'A sea shaped by people': 'Ein von Menschen geprägtes Meer',
         'Landscape': 'Landschaft',
-        'Height and ecological quality': 'Höhe und ökologische Qualität',
+        'The region by height': 'Die Region nach Höhe',
         'Lines': 'Linien',
         'Units on land, zones at sea': 'Einheiten an Land, Zonen auf See',
         'Three definitions': 'Drei Abgrenzungen',

@@ -897,7 +897,7 @@ function addWaddenLayers(map) {
     // Ecological quality of the WSR (100 m, Web Mercator PNG placed by its four corners).
     map.addSource('eq_quality', { type: 'image', url: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg==', coordinates: [[4.275103, 55.664135], [9.90215, 55.664135], [9.90215, 52.686091], [4.275103, 52.686091]] });
     // Round 25: the real image (WebP, lossless) follows 4 s after the map, so it doesn't hold up the first screen.
-    setTimeout(function () { var src = map.getSource('eq_quality'); if (src && src.updateImage) src.updateImage({ url: './data/eq_quality.webp' }); }, 4000);
+    // Frans, 9 Dec 2026: the quality chapter is gone, so the ecological quality image is no longer fetched (the empty layer stays for ALL_LAYERS).
     map.addLayer({ id: 'eq-raster', type: 'raster', source: 'eq_quality',
         paint: Object.assign({ 'raster-opacity': 0, 'raster-resampling': 'nearest', 'raster-fade-duration': 0 },
             // Feedback 15: on the dark map the palest green (degraded farmland) was the brightest; invert so intact is brightest.
@@ -1577,7 +1577,7 @@ function wadClicks(map) {
 // Round 11: a better look, above all on phones: the phone's list is a card under the bar with a numbered row per part
 // (a line under each), the current row tinted, a dimmed page behind it; the share button is an icon on phones.
 var WAD_NAV = true;
-var WAD_NAV_PARTS = [['why', 'i', 'Introduction', 'A sea shaped by people'], ['part-landscape', '1', 'Landscape', 'Height and ecological quality'],
+var WAD_NAV_PARTS = [['why', 'i', 'Introduction', 'A sea shaped by people'], ['part-landscape', '1', 'Landscape', 'The region by height'],
     ['part-lines', '2', 'Lines', 'Units on land, zones at sea'], ['part-people', '3', 'Three definitions', 'Broad, default and narrow'],
     ['explore', '★', 'Explore', 'Your own map, every layer']];
 var WAD_SHARE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +

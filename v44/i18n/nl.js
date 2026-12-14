@@ -36,20 +36,20 @@ var WAD_T = {
             html: 'Op zee zijn er geen gemeenten, dus gebruiken de definities daar maritieme zones van Marine Regions: de territoriale zee tot <b><a class="wad-act" data-flash="nm12-line" data-dim="nm24-line nm24-fill">12 zeemijl</a></b> (22 km) uit de kust, en de aansluitende zone tot <b><a class="wad-act" data-flash="nm24-line" data-dim="nm12-line nm12-fill">24 zeemijl</a></b> (44 km).<br><br>' +
                 'De smalle definitie gebruikt op zee een derde, ecologische lijn: de Waddenzee zelf, die later in het verhaal aan bod komt.' },
         'part-people': { part: 'Deel 3 van 3', title: 'Drie manieren om de lijn te trekken',
-            lead: 'Van de regionale economie tot de kustgemeenschappen: drie definities van de Waddenzee als sociaal-ecologisch systeem.' },
-        broad: { tag: 'Definitie 1 van 3', title: 'Breed: de regionale schaal',
+            lead: 'Van de wijde regio tot de kustgemeenschappen: drie definities van de Waddenzee als sociaal-ecologisch systeem.' },
+        broad: { tag: 'Definitie 1 van 3', title: 'Breed: de schaal van klimaatverandering',
             html: '<b>Land:</b> 4 Nederlandse provincies (Groningen, Fryslân, Noord-Holland, Flevoland), 18 Duitse Kreise en 4 Deense gemeenten. <b>Zee:</b> tot 24 zeemijl.<br><br>' +
-                'De brede definitie omvat de regionale economieën rond de Waddenzee, met <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> en, via de provincie Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Tik op een regio om in te zoomen en de cijfers te zien.' +
+                'De brede definitie omvat hele provincies en Kreise, met <a class="wad-act" data-fly="6.57,53.22,9.6">Groningen</a>, <a class="wad-act" data-fly="8.80,53.08,9.4">Bremen</a>, <a class="wad-act" data-fly="9.99,53.55,9.4">Hamburg</a> en, via de provincie Noord-Holland, <a class="wad-act" data-fly="4.90,52.37,9.6">Amsterdam</a>. Ze is vooral relevant voor besluitvorming over zeespiegelstijging en klimaatverandering, en voor het verkennen van hun gevolgen en bestuur, die tot ver landinwaarts reiken. Tik op een regio om in te zoomen en de cijfers te zien.' +
                 '<div class="wad-stats"><div><b>65,304</b>km² totaal</div><div><b>29,010</b>km² land</div><div><b>36,294</b>km² zee</div></div>' },
         'broad-nh': { tag: 'Breed · Dichtbij', title: 'Tot aan Amsterdam',
             html: 'Omdat de brede definitie hele provincies neemt, reikt ze ver voorbij de kust: heel Noord-Holland en Flevoland vallen erbinnen, tot aan Amsterdam.' },
-        'default': { tag: 'Definitie 2 van 3', title: 'Standaard: één statistisch niveau',
+        'default': { tag: 'Definitie 2 van 3', title: 'Standaard: de regionale schaal',
             html: '<b>Land:</b> 6 Nederlandse COROP-regio’s (<a class="wad-act" data-fly="4.85,52.85,8.9">Kop van Noord-Holland</a>, Noord-Friesland, Zuidwest-Friesland, Oost-Groningen, Delfzijl en omgeving, Overig Groningen), dezelfde 18 Duitse Kreise en 4 Deense gemeenten. <b>Zee:</b> tot 12 zeemijl.<br><br>' +
-                'COROP-regio’s en Kreise zijn allebei NUTS 3-regio’s, dus het Nederlandse en het Duitse deel zijn op hetzelfde statistische niveau opgebouwd.' +
+                'COROP-regio’s en Kreise zijn allebei NUTS 3-regio’s, dus het Nederlandse en het Duitse deel zijn op hetzelfde statistische niveau opgebouwd. De standaarddefinitie is relevant voor de regionale economie en het regionale bestuur.' +
                 '<div class="wad-stats"><div><b>47,667</b>km² totaal</div><div><b>24,875</b>km² land</div><div><b>22,792</b>km² zee</div></div>' },
         narrow: { tag: 'Definitie 3 van 3', title: 'Smal: de kustgemeenschappen',
             html: '<b>Land:</b> alleen kustgemeenten, volgens de kusttypologie van Eurostat: een gemeente is een kustgemeente als ze aan de kustlijn grenst of minstens de helft van haar oppervlakte binnen 10 km ervan heeft. Dat geeft 15 Nederlandse, 310 Duitse en 4 Deense gemeenten; Duitse gemeenten zijn veel kleiner dan Nederlandse. <b>Zee:</b> <a class="wad-act" data-flash="baptist-line" data-dim="coast10-line">de Waddenzee zelf</a>, zoals in kaart gebracht door Baptist et al. (2019).<br><br>' +
-                'De smalle definitie omvat de gemeenschappen die direct in contact staan met de Waddenzee. Tik op een gemeente om in te zoomen en de cijfers te zien.' +
+                'De smalle definitie omvat de gemeenschappen die direct in contact staan met de Waddenzee: ze staat voor sociaal-culturele identiteit en de directe invloed van de zee. Tik op een gemeente om in te zoomen en de cijfers te zien.' +
                 '<div class="wad-stats"><div><b>23,614</b>km² totaal</div><div><b>15,712</b>km² land</div><div><b>7,902</b>km² zee</div></div>' },
         flats: { tag: 'Smal · Op zee', title: 'De Waddenzee zelf',
             html: 'Op zee neemt de smalle definitie geen 12 of 24 zeemijl, alleen de Waddenzee zelf (<b>7.902 km²</b>): de wadplaten, geulen en kwelders tussen de eilanden en het vasteland, hier tussen Terschelling en Ameland.<br><br>' +
@@ -70,7 +70,7 @@ var WAD_T = {
                 '<tr><td style="color:#CC79A7"><b>Breed</b></td><td>Provincies / Kreise / gemeenten</td><td>24 NM</td><td>65,304</td></tr>' +
                 '<tr><td style="color:#0072B2"><b>Standaard</b></td><td>COROP-regio’s / Kreise / gemeenten</td><td>12 NM</td><td>47,667</td></tr>' +
                 '<tr><td style="color:#D55E00"><b>Smal</b></td><td>Kustgemeenten in alle drie</td><td>Waddenzee</td><td>23,614</td></tr></table>' +
-                'Welke lijn je gebruikt, hangt af van de vraag: de brede voor de regionale economie en het bestuur, de standaard voor de meeste vergelijkingen, de smalle voor gemeenschappen die direct aan de Waddenzee wonen.' },
+                'Welke lijn je gebruikt, hangt af van de vraag: de brede voor besluitvorming over zeespiegelstijging en klimaatverandering, de standaard voor de regionale economie en het regionale bestuur, de smalle voor sociaal-culturele identiteit en de directe invloed van de zee.' },
         explore: { tag: '6 · Jouw beurt', title: 'Verken de kaart zelf',
             html: 'Sleep om de kaart te verschuiven; houd Ctrl (⌘ op een Mac) ingedrukt en scroll om te zoomen. Klik op een blok voor de mensen die er wonen, of op een andere plek om te zien in welke definities die ligt. Met de legenda zet je de lagen aan en uit.<br><br>' +
                 'Op een telefoon verschuif je de kaart met twee vingers.' +
@@ -90,7 +90,6 @@ var WAD_T = {
                 ['Maritieme zones', 'Marine Regions'],
                 ['Waddenzeegebied', 'Baptist et al. (2019), Mendeley Data'],
                 ['Waddenregio naar hoogte', 'Projectdata'],
-                ['Ecologische kwaliteit', 'GLOBIO (MSA, land); Kaderrichtlijn Water (WISE, EEA; kust- en overgangswateren); OSPAR (zee)'],
                 ['Oppervlakten', 'Gemeten in ETRS89 / UTM zone 32N']
             ]],
             ['Foto’s', ['hero', 'landscape', 'lines', 'people'].map(function (k) {
@@ -235,7 +234,7 @@ var WAD_T = {
         'Introduction': 'Inleiding',
         'A sea shaped by people': 'Een zee gevormd door mensen',
         'Landscape': 'Landschap',
-        'Height and ecological quality': 'Hoogte en ecologische kwaliteit',
+        'The region by height': 'De regio op hoogte',
         'Lines': 'Lijnen',
         'Units on land, zones at sea': 'Eenheden op land, zones op zee',
         'Three definitions': 'Drie definities',
